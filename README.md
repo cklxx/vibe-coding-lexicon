@@ -1,78 +1,82 @@
 # Vibe Coding Lexicon — Learn More Words
 
+**[English](README.md) | [简体中文](README.zh-CN.md)**
+
 > **"Learn more words. You can only ask for what you can imagine."** — Inspired by [@poteto](https://x.com/poteto) & [@xQc](https://x.com/xQc)
 
-在 AI 时代，写代码的瓶颈早已不是"会不会实现"，而是**"你知不知道它叫什么"**。
+In the age of AI, the bottleneck is no longer *"can you implement it?"* — it is ***"do you know what it's called?"***
 
-你跟 AI 说「跳跃手感怪怪的」，它改十轮还是玩具；
-你跟 AI 说「加上 `Coyote Time`、`Input Buffering` 和 `Hitstop`」，它 30 秒就能交付商业级手感。
+Tell an LLM: *"The jump feels weird and combat has no punch."* It will burn 10 rounds guessing and still hand you a toy.  
+Tell an LLM: *"Add `Coyote Time`, `Input Buffering`, and `Hitstop`."* It ships studio-grade game feel in 30 seconds.
 
-**一个精准的专业词，等于把人类几十年踩坑沉淀下来的设计模式，压缩成 2 个 Token 注入模型的注意力权重。**
-你的词汇量，就是你在 Vibe Coding 时代的带宽上限。
+**A single precise term compresses decades of engineering wisdom into 2 tokens and lights up the exact weights inside the model.**  
+Your vocabulary is your bandwidth in the age of Vibe Coding.
 
-本仓库系统梳理了 **11 大核心领域** 的高杠杆专业词汇——从数学逻辑、办公写作、软件工程（拆分为后端架构、Web 前端、桌面端、移动端），一直到游戏开发、图形学、算法、大模型算法、推理加速、分布式训练、Infra 与存储，最后收束到 **Vibe Coding 本身的元词汇（Meta-Vocabulary）**。
+This repository is a structured, cross-domain lexicon covering **11 core domains** and **385+ high-leverage terms** — from math & formal methods, office/product/UX, and software engineering (split cleanly into backend, Web, desktop, and mobile) to game dev, computer graphics, algorithms, LLM algorithms, inference acceleration, distributed training, infra/storage, and finally **the meta-vocabulary of Vibe Coding itself**.
 
 ---
 
-## 领域全景图 (Domain Taxonomy)
+## Domain Taxonomy
 
 ```text
 vibe-coding-lexicon/
-├── domains/
-│   ├── 01-math-and-formal.md              # 数学、统计、优化与形式化思维
-│   ├── 02-office-product-and-writing.md   # 办公、产品、交互设计与高认知表达
-│   ├── 03-software-engineering/           # 写代码 / 软件工程（按端与层次细分）
-│   │   ├── README.md                      # 软件工程分支总览
-│   │   ├── general-and-backend.md         # 通用软件工程、架构、后端与分布式系统
-│   │   ├── web-frontend.md                # Web 前端（渲染、性能、状态、样式、A11y）
-│   │   ├── desktop-frontend.md            # 桌面端前端（Electron / Tauri / Native）
-│   │   └── mobile-frontend.md             # 移动端前端（iOS / Android / 跨端手感与生命周期）
-│   ├── 04-game-dev.md                     # 游戏开发（手感、循环、AI、物理、联机、音频）
-│   ├── 05-computer-graphics.md            # 图形学与实时渲染（管线、PBR、光追、裁剪、抗锯齿）
-│   ├── 06-algorithms-and-ds.md            # 经典算法与数据结构
-│   ├── 07-llm-algorithms.md               # 大模型算法（架构、预训练、后训练、RL、评测）
-│   ├── 08-inference-and-acceleration.md   # 推理与推理加速（KV Cache、量化、解码、CUDA/Triton）
-│   ├── 09-llm-training.md                 # 大模型训练与分布式并行（3D/5D 并行、通信、容错）
-│   ├── 10-infra-and-storage.md            # Infra 与存储（存储引擎、分布式 FS、RDMA、K8s、SRE）
-│   └── 11-vibe-coding-meta.md             # 终极篇：要学会 Vibe Coding，需要哪些词？
-└── LICENSE
+├── README.md                                 # English (this file)
+├── README.zh-CN.md                           # 简体中文总览
+├── en/domains/                               # Complete English Lexicon
+│   ├── 01-math-and-formal.md                 # Math, Statistics, Optimization & Formal Methods
+│   ├── 02-office-product-and-writing.md      # Office, Analytics, Product, UX & Writing
+│   ├── 03-software-engineering/              # Software Engineering (branched by platform)
+│   │   ├── README.md
+│   │   ├── general-and-backend.md            # General SWE, Architecture, Concurrency & Backend
+│   │   ├── web-frontend.md                   # Web Frontend (Rendering, State, Perf, A11y)
+│   │   ├── desktop-frontend.md               # Desktop Frontend (Electron / Tauri / Native)
+│   │   └── mobile-frontend.md                # Mobile Frontend (iOS / Android / Touch & Lifecycle)
+│   ├── 04-game-dev.md                        # Game Dev (Game Feel, Loop, Physics, AI, Netcode)
+│   ├── 05-computer-graphics.md               # Computer Graphics & Real-Time Rendering
+│   ├── 06-algorithms-and-ds.md               # Classical Algorithms & Data Structures
+│   ├── 07-llm-algorithms.md                  # LLM Algorithms (Arch, Pre-training, RL, Evals)
+│   ├── 08-inference-and-acceleration.md      # Inference & Inference Acceleration (KV, Quant, Kernels)
+│   ├── 09-llm-training.md                    # Distributed LLM Training (3D/5D Parallel, MFU, Fault Tolerance)
+│   ├── 10-infra-and-storage.md               # Infra, Storage Engines, Distributed FS, RDMA & SRE
+│   └── 11-vibe-coding-meta.md                # Finale: What Words Do You Need to Master Vibe Coding?
+└── domains/                                  # 完整中文双语词库 (Chinese Edition)
 ```
 
 ---
 
-## 快速导航 (Quick Index)
+## Quick Index
 
-| # | 领域 | 你会解锁什么能力 | 文档入口 |
-|---|---|---|---|
-| 01 | **数学与形式化** | 用不变量、概率统计、数值稳定性防 AI 糊弄 | [01-math-and-formal.md](domains/01-math-and-formal.md) |
-| 02 | **办公、产品与表达** | 消除 AI 味、拉齐业务指标、做出有审美的交互 | [02-office-product-and-writing.md](domains/02-office-product-and-writing.md) |
-| 03a | **通用软件与后端** | 分布式一致性、并发安全、架构边界、测试体系 | [general-and-backend.md](domains/03-software-engineering/general-and-backend.md) |
-| 03b | **Web 前端** | 渲染性能、状态管理、响应式布局、无障碍与微交互 | [web-frontend.md](domains/03-software-engineering/web-frontend.md) |
-| 03c | **桌面端前端** | IPC、多窗口、命令面板、Local-First、系统原生集成 | [desktop-frontend.md](domains/03-software-engineering/desktop-frontend.md) |
-| 03d | **移动端前端** | 触控手势、安全区、震动反馈、离线优先与生命周期 | [mobile-frontend.md](domains/03-software-engineering/mobile-frontend.md) |
-| 04 | **游戏开发** | 从「AI 玩具」跃迁到「商业级手感与联机体验」 | [04-game-dev.md](domains/04-game-dev.md) |
-| 05 | **图形学与渲染** | PBR 材质、阴影光追、GPU 裁剪、后处理与抗锯齿 | [05-computer-graphics.md](domains/05-computer-graphics.md) |
-| 06 | **算法与数据结构** | 精准选型数据结构与算法策略，避免暴力 O(N²) | [06-algorithms-and-ds.md](domains/06-algorithms-and-ds.md) |
-| 07 | **大模型算法** | 注意力机制、Scaling Law、RLHF/GRPO/RLVR、评测 | [07-llm-algorithms.md](domains/07-llm-algorithms.md) |
-| 08 | **推理与推理加速** | Roofline 分析、KV Cache、量化、投机解码、算子融合 | [08-inference-and-acceleration.md](domains/08-inference-and-acceleration.md) |
-| 09 | **大模型训练** | ZeRO/FSDP、TP/PP/CP/EP 并行、MFU、通信掩盖与容错 | [09-llm-training.md](domains/09-llm-training.md) |
-| 10 | **Infra 与存储** | LSM/B+Tree、NVMe/RDMA、对象存储、冷热分层与 SRE | [10-infra-and-storage.md](domains/10-infra-and-storage.md) |
-| 11 | **Vibe Coding 元词汇** | **驾驭 AI 本身的语言**：上下文、护栏、去味、实证验收 | [11-vibe-coding-meta.md](domains/11-vibe-coding-meta.md) |
-
----
-
-## 怎么用这份词库？(How to Use)
-
-1. **人类速查（提高提问分辨率）**：在让 AI 做某件事之前，花 30 秒扫一眼对应领域的词表，把脑子里的模糊感受替换成 2–3 个精准术语。
-2. **喂给 Agent 当「反模糊词典」**：在做设计评审前，把对应领域文件丢给 Claude Code / Cursor / Codex，并告诉它：
-   > *"Read `domains/04-game-dev.md`. Audit our current prototype against these concepts, list the top 5 missing high-leverage improvements, and propose concrete implementation plans."*
-3. **建立你的「去味检查单」**：结合 [11-vibe-coding-meta.md](domains/11-vibe-coding-meta.md)，把自然语言偏好沉淀成确定性的 Lint、类型约束与自动化评测（Deterministic Gates）。
+| # | Domain | What It Unlocks | English | 中文 |
+|---|---|---|---|---|
+| 01 | **Math & Formal Methods** | Invariants, tail latency, numerical stability — stop AI from hand-waving | [EN](en/domains/01-math-and-formal.md) | [ZH](domains/01-math-and-formal.md) |
+| 02 | **Office, Product & Writing** | Kill AI slop, sharpen business metrics, design intuitive UX | [EN](en/domains/02-office-product-and-writing.md) | [ZH](domains/02-office-product-and-writing.md) |
+| 03a | **General SWE & Backend** | Distributed consistency, concurrency safety, architecture & testing | [EN](en/domains/03-software-engineering/general-and-backend.md) | [ZH](domains/03-software-engineering/general-and-backend.md) |
+| 03b | **Web Frontend** | Rendering pipeline, Core Web Vitals, state, CSS & accessibility | [EN](en/domains/03-software-engineering/web-frontend.md) | [ZH](domains/03-software-engineering/web-frontend.md) |
+| 03c | **Desktop Frontend** | IPC, command palettes, multi-window sync, local-first & OS integration | [EN](en/domains/03-software-engineering/desktop-frontend.md) | [ZH](domains/03-software-engineering/desktop-frontend.md) |
+| 03d | **Mobile Frontend** | Safe areas, thumb zones, gestures, haptics, lifecycle & offline-first | [EN](en/domains/03-software-engineering/mobile-frontend.md) | [ZH](domains/03-software-engineering/mobile-frontend.md) |
+| 04 | **Game Development** | Jump from "weekend toy" to commercial-grade game feel & netcode | [EN](en/domains/04-game-dev.md) | [ZH](domains/04-game-dev.md) |
+| 05 | **Computer Graphics** | PBR, GI, shadows, culling, post-processing & anti-aliasing | [EN](en/domains/05-computer-graphics.md) | [ZH](domains/05-computer-graphics.md) |
+| 06 | **Algorithms & DS** | Pick the right data structure instead of brute-force $O(N^2)$ | [EN](en/domains/06-algorithms-and-ds.md) | [ZH](domains/06-algorithms-and-ds.md) |
+| 07 | **LLM Algorithms** | Attention variants, Scaling Laws, RLVR/GRPO, distillation & evals | [EN](en/domains/07-llm-algorithms.md) | [ZH](domains/07-llm-algorithms.md) |
+| 08 | **Inference & Acceleration** | Roofline bottlenecks, KV cache, quantization, speculative decoding & kernels | [EN](en/domains/08-inference-and-acceleration.md) | [ZH](domains/08-inference-and-acceleration.md) |
+| 09 | **LLM Training** | ZeRO/FSDP, TP/PP/CP/EP, MFU, comm overlap & cluster fault tolerance | [EN](en/domains/09-llm-training.md) | [ZH](domains/09-llm-training.md) |
+| 10 | **Infra & Storage** | LSM/B+Tree, WAL, `io_uring`, S3 vs POSIX, EC, GDS/RDMA & SRE | [EN](en/domains/10-infra-and-storage.md) | [ZH](domains/10-infra-and-storage.md) |
+| 11 | **Vibe Coding Meta-Vocab** | **The language of steering AI itself**: context, harness, deslop & evals | [EN](en/domains/11-vibe-coding-meta.md) | [ZH](domains/11-vibe-coding-meta.md) |
 
 ---
 
-## 致谢与灵感 (Inspiration)
+## How to Use This Repo
 
-- **[@poteto](https://x.com/poteto)**（Lauren Tan）关于 *"Learn more words. You can only ask for what you can imagine"*、*Delusional Prompting*、*In-your-own-words* 与 *Deslop* 的工程哲学。
-- **[@xQc](https://x.com/xQc)** 用最真实的零基础直播 Vibe Coding 体验，让整个社区直观看到：**在 AI 时代，表达的分辨率就是生产力的天花板。**
+1. **Human Cheat Sheet**: Before prompting an LLM in an unfamiliar domain, skim that domain's table for 30 seconds and replace vague adjectives with 2–3 exact terms.
+2. **Feed It to Your Coding Agent**: Hand a domain file directly to Claude Code, Cursor, or Codex and say:
+   > *"Read `en/domains/04-game-dev.md`. Audit our current prototype against these concepts, list the top 5 missing high-leverage improvements, and propose a concrete plan."*
+3. **Turn Taste Into Deterministic Gates**: Use [11-vibe-coding-meta.md](en/domains/11-vibe-coding-meta.md) to move recurring rules out of prose prompts and into types, linters, tests, and benchmarks.
 
-欢迎提 PR 补充各领域你用过最管用的「一词入魂」术语。
+---
+
+## Inspiration
+
+- **[@poteto](https://x.com/poteto)** (Lauren Tan) — *"Learn more words. You can only ask for what you can imagine"*, *Delusional Prompting*, *in-your-own-words*, and *deslop*.
+- **[@xQc](https://x.com/xQc)** — whose unfiltered live vibe-coding streams showed the entire internet why prompt resolution is the true ceiling of AI productivity.
+
+PRs welcome for high-leverage terms that consistently unlock better results.
