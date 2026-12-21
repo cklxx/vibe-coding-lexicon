@@ -1,58 +1,50 @@
-# 02 · 办公、产品、设计与表达 (Office, Productivity, Product, UX & Writing)
+# 02 · 办公、产品、设计与表达 (Office, Analytics, Product, UX & Writing)
 
-> 非代码场景同样适用 Vibe Coding：用产品、设计、商业分析和写作术语下指令，能瞬间消除 "AI 味"。
-
----
-
-## 一、写作、沟通与结构化思考 (Writing & Executive Communication)
-
-| 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
-|---|---|---|---|
-| **BLUF (Bottom Line Up Front)** | 结论先行 | 第一句话直接给核心结论，再展开论据与细节 | 「按 BLUF 重写这份汇报，第一段 3 句话讲完结论和需要拍板的事」 |
-| **MECE** | 相互独立，完全穷尽 | 分类既不重叠也不遗漏 | 「把这 15 条问题按 MECE 原则归类成 3–4 个根因维度」 |
-| **Pyramid Principle** | 金字塔原理 | 中心思想统领分组论点，层层递进支撑 | 「用 Pyramid Principle 重新组织这份方案的章节大纲」 |
-| **Signal-to-Noise Ratio (SNR)** | 信噪比 | 有效信息与废话/套话的比例 | 「删掉所有铺垫和套话，把这段文本的 Signal-to-Noise Ratio 拉满」 |
-| **Deslop / Unslop** | 去 AI 味 | 清除「在当今快速发展的时代」「不仅…而且…」和空洞排比 | 「对全文做一次 Unslop：删掉破折号套话、抽象隐喻和被动语态」 |
-| **Steelmanning** | 稻草人反面（最强论证） | 先把反对方的论点强化到最强版本，再正面回应 | 「不要敷衍反驳，先 Steelman 反对方案，再讲为什么我们仍选方案 A」 |
-| **First Principles** | 第一性原理 | 剥离行业惯例，回到物理/成本/用户价值的底层事实推导 | 「抛开竞品做法，从 First Principles 重新推演这套定价模型」 |
-| **Cognitive Load** | 认知负荷 | 读者或用户理解内容所需消耗的心智成本 | 「降低这页 PPT 的 Cognitive Load，每页只留一个视觉焦点」 |
-| **Progressive Disclosure** | 渐进式披露 | 先展示最核心的 20%，细节按需展开，避免信息过载 | 「文档首页只保留快速上手，高级配置用 Progressive Disclosure 折叠」 |
-| **Actionable Takeaways** | 可执行动作 | 明确 Who / What / When 的具体下一步，而非空喊口号 | 「把会议纪要转成 Actionable Takeaways：负责人 + 交付物 + 截止时间」 |
-| **Decision Log / RFC / ADR** | 决策记录 / 征求意见稿 | 记录"为什么这样选、否决了什么、代价是什么"的结构化文档 | 「把这次架构讨论整理成一份标准 ADR（Architecture Decision Record）」 |
+> 非代码场景同样是 Vibe Coding 主战场。基础词帮你理顺结构，高阶词让你的文档、表格和界面瞬间拥有顶级产品总监与设计大师的审美。
+>
+> - **🟢 基础组**：日常写作、报表、原型沟通的核心词
+> - **🔥 高阶提升组**：心理学定律、视觉光学秘密与顶级决策框架（含 🥔 `@poteto` 原话收录）
 
 ---
 
-## 二、办公自动化、财务与数据分析 (Office, Spreadsheets & Business Analytics)
+## 🟢 基础组（Foundation）
 
 | 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **Tidy Data / Normalization** | 整洁数据 / 范式化 | 一行一个观测、一列一个变量，拒绝合并单元格与嵌套表头 | 「先把这份杂乱 Excel 清洗成 Tidy Data，再做统计脚本」 |
-| **Pivot Table / Cross-Tab** | 数据透视表 / 交叉表 | 按多维字段快速聚合、切片汇总 | 「按地区 × 月份生成 Pivot Table，并附带同比环比」 |
-| **Reconciliation** | 对账 / 核对 | 对比两份账目/数据源，精准定位每一笔差异 | 「写个脚本对订单表和银行流水做 Reconciliation，输出未匹配明细」 |
-| **Audit Trail** | 审计追踪 | 完整记录每一笔修改的来源、时间、操作者与前后值 | 「给所有自动改表脚本保留 Audit Trail，严禁静默覆盖原数据」 |
-| **Cohort Analysis** | 留存队列分析 | 按注册时间/获客渠道分组追踪用户长期行为变化 | 「按周做一次 Cohort Analysis，画出第 1/7/30 天留存热力图」 |
-| **Funnel & Drop-off** | 漏斗与流失节点 | 追踪多步骤转化流程，定位最大掉队环节 | 「画出注册到付费的完整 Funnel，标出最大 Drop-off 环节」 |
-| **Unit Economics (LTV / CAC)** | 单位经济模型 | 单个客户的生命周期价值 vs 获取成本 | 「在 Excel 里搭一个可调参数的 Unit Economics 模型，算清回本周期」 |
-| **Sensitivity Analysis** | 敏感性分析 | 变动关键假设（如价格、转化率）看结果如何波动 | 「给利润预测加一张二维 Sensitivity Analysis 表」 |
-| **Waterfall Chart** | 瀑布图 | 清晰拆解数值从期初到期末的正负贡献项 | 「用 Waterfall Chart 拆解本月毛利变化的 5 个驱动因素」 |
-| **Attribution** | 归因分析 | 衡量不同渠道或动作对最终结果的贡献占比 | 「对比首次触达和末次触达两种 Attribution 口径下的 ROI」 |
-| **Deduplication & Fuzzy Matching** | 去重与模糊匹配 | 清洗拼写略有差异的重复客户/公司/商品记录 | 「用 Fuzzy Matching 合并重复客户名，给出相似度阈值和人工复核清单」 |
+| **BLUF (Bottom Line Up Front)** | 结论先行 | 第一段三句话直接给结论和需要拍板的事 | 「按 BLUF 重写这份汇报，第一段直接给结论与行动项」 |
+| **MECE** | 相互独立，完全穷尽 | 分类既不重叠也不遗漏 | 「把这 15 条问题按 MECE 归类成 3–4 个根因维度」 |
+| **Pyramid Principle** | 金字塔原理 | 中心思想统领分组论点，层层递进 | 「用 Pyramid Principle 重排这份方案的大纲」 |
+| **Signal-to-Noise Ratio (SNR)** | 信噪比 | 有效信息与废话套话的比值 | 「删掉所有铺垫和套话，把这段文本的 SNR 拉满」 |
+| **Tidy Data / Normalization** | 整洁数据 | 一行一个观测、一列一个变量，拒绝合并单元格 | 「先把这份杂乱 Excel 清洗成 Tidy Data，再做统计脚本」 |
+| **Pivot Table / Reconciliation** | 透视表 / 对账 | 多维聚合汇总 + 逐行核对两份账目差异 | 「写脚本对订单表和银行流水做 Reconciliation，导出差异明细」 |
+| **Audit Trail** | 审计追踪 | 完整记录每笔修改的来源、时间、操作者与前后值 | 「给自动改表脚本保留 Audit Trail，严禁静默覆盖原数据」 |
+| **Cohort / Funnel / Unit Economics** | 留存队列 / 漏斗 / 单位经济 | 按周期追踪留存、定位转化流失节点、算清 LTV/CAC | 「按周画 Cohort 留存热力图，并补一张 LTV/CAC 回本模型」 |
+| **Sensitivity Analysis & Waterfall** | 敏感性分析与瀑布图 | 变动关键假设看波动 + 拆解期初到期末的正负贡献 | 「给毛利预测加二维 Sensitivity Analysis 和 Waterfall Chart」 |
+| **Visual Hierarchy** | 视觉层级 | 用字号、字重、对比度、留白引导视线按主次扫读 | 「重构仪表盘 Visual Hierarchy，拉开主 KPI 与辅助信息的视觉差距」 |
+| **Empty State & Skeleton Screen** | 空状态与骨架屏 | 无数据时的引导页 + 加载时的布局占位轮廓 | 「补全有引导按钮的 Empty State，把转圈 loading 换成 Skeleton Screen」 |
+| **Design Tokens** | 设计令牌 | 把颜色、间距、圆角、字号抽象为语义变量统一复用 | 「先定义语义化 Design Tokens，禁止在组件里硬编码色值」 |
 
 ---
 
-## 三、产品设计与用户体验 (Product, UI & UX Design)
+## 🔥 高阶提升组（Mastery · 一词封神）
 
-| 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
+| 英文术语 | 中文 | 为什么惊艳（认知跃迁） | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **Information Scent** | 信息气味 | 用户仅凭文案、图标或链接就能准确预判点进去会看到什么 | 「优化导航文案的 Information Scent，别用"探索""更多"这种模糊词」 |
-| **Affordance** | 示能 / 可交互暗示 | 元素的视觉外观天然告诉用户它能被点击、拖拽或输入 | 「加强可拖拽卡片的 Affordance，让人一眼看出它能排序」 |
-| **Visual Hierarchy** | 视觉层级 | 通过字号、字重、对比度、留白引导视线按主次扫读 | 「重构这个仪表盘的 Visual Hierarchy，把核心 KPI 和次要指标拉开差距」 |
-| **Mental Model** | 心智模型 | 用户脑中预设的"这个产品应该怎么运作"的直觉逻辑 | 「流程设计贴合用户的 Mental Model，不要把数据库表结构直接暴露成 UI」 |
-| **Fitts's Law** | 菲茨定律 | 目标越大、离光标/拇指越近，点击越快越准 | 「把高频主操作按钮按 Fitts's Law 放到最顺手的位置并增大点击热区」 |
-| **Hick's Law** | 希克定律 | 选项越多，用户做决定的时间越长、越容易放弃 | 「按 Hick's Law 把首屏 12 个按钮砍成 1 个主 CTA + 2 个次入口」 |
-| **Empty State / Zero State** | 空状态设计 | 首次使用或无数据时的引导界面，而非一片空白 | 「给搜索无结果和新建项目页设计有引导力的 Empty State」 |
-| **Skeleton Screen** | 骨架屏 | 加载时展示内容轮廓占位，比转圈显著降低等待焦虑 | 「把全屏 loading spinner 换成匹配布局的 Skeleton Screen」 |
-| **Micro-interaction** | 微交互 | 点赞弹跳、复制成功提示、开关阻尼等细微即时反馈 | 「给保存、复制和删除操作加上克制的 Micro-interaction」 |
-| **Friction (Good vs Bad)** | 交互阻力 | 减少日常操作阻力，但在危险操作（删库/付款）处刻意增加确认阻力 | 「注册流程去 Friction，但删除账号时加入输入名称确认的 Good Friction」 |
-| **Jobs-to-be-Done (JTBD)** | 待办任务框架 | 用户不是买功能，而是雇佣产品帮他完成某个具体情境下的任务 | 「用 JTBD 重新梳理这个工具的核心使用场景，砍掉伪需求」 |
-| **Design System / Design Tokens** | 设计系统 / 设计令牌 | 将颜色、间距、圆角、字号抽象为语义化变量统一复用 | 「先定义一套语义化 Design Tokens，不要在组件里硬编码色值」 |
+| **Information Scent** 🥔 `@poteto` | 信息气味 | 用户仅凭文案/图标就能准确嗅出点进去会得到什么，不必盲猜试错 | 「重构导航和按钮文案的 Information Scent，干掉"探索""更多"这类无意义词」 |
+| **Progressive Disclosure** 🥔 `@poteto` | 渐进式披露 | 首屏只暴露核心 20%，高级能力按需浮现——同时兼顾"小白秒懂"与"专家强大" | 「按 Progressive Disclosure 改造设置页，把高频 3 项放顶层、其余折叠进高级面板」 |
+| **Optical Alignment** | 视觉光学对齐 | 播放键三角形在数学上居中却看起来偏左——顶级 UI 会刻意偏移 1–2px 达成**人眼居中** | 「给播放图标、圆角内的按钮和混排字号做 Optical Alignment，而不是死板几何居中」 |
+| **Squircle (Superellipse / Continuous Curvature)** | 超椭圆连续曲率圆角 | Apple 硬件与 iOS 图标看起来高级的核心秘密：角部曲率连续平滑过渡，而非生硬的圆弧切线 | 「圆角卡片和图标采用 Continuous Curvature Squircle，告别廉价生硬圆角」 |
+| **Doherty Threshold (<400ms)** | 多尔蒂阈值 | 当系统响应压进 **400ms** 以内，人类心流不会被打断，交互从"工具"跃迁为"肢体延伸" | 「把核心搜索与切换交互压到 Doherty Threshold (400ms) 以内，超时的先给即时骨架/乐观反馈」 |
+| **Tesler's Law (Conservation of Complexity)** | 特斯勒定律（复杂度守恒） | 系统的固有复杂度不会凭空消失，只能在「工程师扛」和「用户扛」之间转移 | 「按 Tesler's Law 把格式校验和默认推断揽回后端，别把复杂度甩给用户填 15 个表单框」 |
+| **Zeigarnik Effect** | 蔡格尼克效应 | 人类对"已完成"的事秒忘，对"完成 80% 未完结"的进度念念不忘 | 「引导流程利用 Zeigarnik Effect：注册后默认已勾选第 1 步（25% 完成），拉高激活率」 |
+| **Peak-End Rule** | 峰终定律 | 用户对整个体验的记忆，几乎只由「最高潮瞬间」和「结尾瞬间」决定 | 「用 Peak-End Rule 打磨支付完成页和导出成功动效，把结尾做成记忆点」 |
+| **Von Restorff Effect (Isolation Effect)** | 冯·雷斯托夫效应（孤立效应） | 一组相似元素中，唯一与众不同的那个会被大脑瞬间锁定并牢记 | 「定价页用 Von Restorff Effect 只高亮一个推荐档位，不要三个方案全都花里胡哨」 |
+| **Aesthetic-Usability Effect** | 美感可用性效应 | 视觉越克制优雅的产品，用户主观上会觉得它越流畅、越容忍小瑕疵 | 「拉齐排版网格、字重比例和 8pt 间距体系，吃满 Aesthetic-Usability Effect」 |
+| **Spatial Continuity / Shared Element Transition** | 空间连续性与共享元素转场 | 列表卡片点击后原地平滑展开成详情页，大脑不丢失空间坐标，彻底消除跳页割裂感 | 「列表进详情加上 Spatial Continuity 共享元素过渡，别生硬闪白切页」 |
+| **Good Friction vs Bad Friction** | 良性阻力 vs 恶性阻力 | 日常高频路径零阻力，但删库/转账刻意加确认门槛防误触 | 「注册流程去尽 Bad Friction，删除项目加输入名称确认的 Good Friction」 |
+| **Premortem** | 事前验尸 | 别问"这方案有什么风险"，改问**"假设半年后这项目彻底失败了，复盘报告里第一条死因是什么？"** | 「对这份产品方案做一次 Premortem：假设上线 3 个月凉透了，列出最致命的 5 个死因」 |
+| **Chesterton's Fence** | 切斯特顿栅栏 | 拆掉任何看起来"多余"的老规则/老代码前，必须先弄明白当年为什么建它 | 「按 Chesterton's Fence 审计这段历史兼容逻辑，确认原约束已失效再删」 |
+| **Two-Way Door vs One-Way Door** | 双向门 vs 单向门决策 | 可逆决定（Two-Way Door）5 分钟拍板快跑；不可逆决定（One-Way Door，如公开 API/数据格式）才花重兵评审 | 「把架构改动按 One-Way / Two-Way Door 分类，单向门才做严格 RFC」 |
+| **Steelmanning** | 最强论点反驳 | 先把反对方案补强到最强形态再论证，彻底消灭自嗨和信息茧房 | 「不要敷衍对比，先 Steelman 竞争方案，再证明为什么我们仍选当前路线」 |
+| **Base Rate Neglect** | 基础比率忽视 | 看到局部亮眼指标就激动，却忘了整体大盘基线概率的经典认知偏差 | 「评估新功能转化提升前先标出大盘 Base Rate，别被小基数涨幅误导」 |
+| **Deslop / Unslop** 🥔 `@poteto` | 去 AI 味 | 清除空洞排比、破折号套话、"不仅…而且…"、过度修饰与假大空总结 | 「对全文做一次彻底 Unslop：删掉所有 AI 腔过渡句、空洞形容词和总结废话」 |

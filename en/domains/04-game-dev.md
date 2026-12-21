@@ -1,54 +1,49 @@
 # 04 · Game Development
 
-> Why does a casual AI prototype feel like a class project while a seasoned builder's vibe-coded game feels like a Steam hit? Almost the entire gap lives in these game-feel, loop, and netcode words.
+> The exact domain that sparked the entire X "Learn more words" wave!  
+> Foundation words get a playable prototype running; Mastery words turn an AI toy into a Steam-worthy hit (packed with 🥔 `@poteto` & 🎙️ `@xQc` livestream canon).
+>
+> - **🟢 Foundation Tier**: Game feel, core loops, physics & basic AI
+> - **🔥 Mastery Tier**: 4-quadrant UI, ECS data-oriented design, rollback netcode, sightlines & AI Directors
 
 ---
 
-## 1. Game Feel & Juice
+## 🟢 Foundation Tier
 
 | Term | Plain-English Meaning | How to Use in Vibe Coding |
 |---|---|---|
-| **Game Feel / Juice** | Layered visual, audio, micro-shake, particle, and kinetic feedback that makes inputs feel alive | "Combat feels dry — add juice: impact particles, knockback, hit flash, and subtle SFX pitch variation." |
-| **Coyote Time** | A ~100ms grace window after walking off a ledge where pressing jump still works | "Add 100ms of coyote time so players stop feeling cheated by edge jumps." |
-| **Input Buffering** | Caching jump/dodge pressed a few frames early so it fires the instant the character lands | "Add 120ms input buffering on jump and dash for crisp responsiveness." |
-| **Hitstop / Freeze Frame** | A 30–80ms freeze on heavy impact that sells weight and power | "Trigger a 50ms hitstop plus white hit flash on heavy melee impacts." |
-| **Startup / Active / Recovery Frames** | The three phases of an attack governing timing, commitment, and counterplay | "Split light/heavy attacks into explicit startup, active, and recovery frames." |
-| **I-Frames (Invincibility Frames)** | Brief damage-immunity windows during dodges or post-hit recovery | "Give dodge rolls 10 startup I-frames and 0.5s post-hit invulnerability to prevent stun-lock." |
-| **Animation Canceling** | Letting dash or jump interrupt attack recovery frames to raise skill ceiling | "Allow dash animation canceling during the recovery window of melee combos." |
-| **Variable Jump Height** | Cutting upward velocity on early button release so tap = short hop, hold = full jump | "Use 1.5x fall gravity and variable jump height on jump-key release." |
-| **Screen Shake (Trauma-based)** | Decaying trauma-squared amplitude driving Perlin-noise camera offset | "Implement trauma-based screen shake so big explosions shake organically and settle smoothly." |
-| **Knockback & Hitstun** | Impulse displacement and brief action lock on impact | "Differentiate weapons by knockback impulse and hitstun duration." |
+| **Game Feel / Juice** | Layered particles, knockback, hit flash, micro-shake & SFX making inputs feel kinetic | "Combat feels dry — add juice: hit flash, knockback, particles, and SFX pitch jitter." |
+| **Coyote Time** 🥔 `@poteto` | ~100ms grace window after running off a ledge where pressing jump still registers | "Add 100ms of coyote time so edge jumps feel generous instead of frustrating." |
+| **Input Buffering** | Caching jump/dodge pressed slightly early so it fires the instant the character lands | "Add 120ms input buffering on jump and dash for crisp combo chaining." |
+| **Hitstop / Freeze Frame** 🥔 `@poteto` | Brief 30–80ms freeze on heavy impact that sells weight and crunch | "Trigger a 50ms hitstop + white hit flash on heavy melee impacts." |
+| **Startup / Active / Recovery Frames** 🥔 `@poteto` | The three phases of an attack governing timing, commitment, and counterplay | "Break attacks into explicit startup, active, and recovery frame windows." |
+| **I-Frames & Animation Canceling** | Brief dodge invincibility + interrupting recovery frames with dash/jump | "Add 10 startup I-frames to rolls and allow dash canceling out of attack recovery." |
+| **Variable Jump Height & Asymmetric Gravity** | Cut upward velocity on early key release + 1.5x fall gravity to kill floaty moon jumps | "Implement variable jump height with 1.5x downward gravity." |
+| **Core Loop & Find the Fun** 🥔 `@poteto` / 🎙️ `@xQc` | Validate a genuinely addictive 30-second playable loop *before* building art or meta-trees | "Pause art and progression — iterate the 30-second core loop until we Find the Fun." |
+| **Telegraphing** | Clear visual/audio wind-up before heavy boss attacks so every hit feels fair | "Add unmistakable visual and audio telegraphing to every high-damage enemy move." |
+| **Fixed Timestep & Object Pooling** | Fixed 60Hz physics with render interpolation + recycled bullet/particle pools (zero GC) | "Run physics on a fixed timestep accumulator and pool all bullets and VFX particles." |
+| **Hitbox vs Hurtbox** | Generous attack boxes paired with slightly smaller player hurtboxes | "Separate hitboxes from hurtboxes and shrink the player hurtbox 15% for fair dodges." |
+| **NavMesh / Behavior Tree / Spatial Hash** | Pathfinding, modular NPC brains, and $O(N)$ spatial collision partitioning | "Move boss AI into a Behavior Tree and replace $O(N^2)$ collision checks with a spatial hash." |
 
 ---
 
-## 2. Core Loop, Systems & Level Design
+## 🔥 Mastery Tier (Principal-Level Unlocks)
 
-| Term | Plain-English Meaning | How to Use in Vibe Coding |
+| Term | Why It's Jaw-Dropping | How to Use in Vibe Coding |
 |---|---|---|
-| **Core Loop & Meta Loop** | Second-to-minute gameplay cycle plus cross-session progression | "Nail a fun 30-second core loop first before touching the meta progression tree." |
-| **Telegraphing** | Clear visual/audio wind-up cues before dangerous enemy attacks so losses feel fair | "Add unmistakable visual and audio telegraphing to every high-damage boss move." |
-| **Diegetic UI** | Embedding health, ammo, or heat directly into gear/world objects instead of HUD clutter | "Replace the HUD overheat bar with a glowing diegetic UI gauge on the weapon itself." |
-| **Flow State & Difficulty Curve** | Pacing peaks and recovery valleys rather than a monotonous linear ramp | "Shape enemy waves on a sawtooth difficulty curve with breathing rooms between spikes." |
-| **Risk-Reward Tradeoff** | Letting players take higher danger for disproportionately higher payoff | "Add a close-range parry mechanic with high risk-reward payoff." |
-| **Emergent Gameplay** | A few orthogonal systemic rules interacting to create unscripted player solutions | "Make fire, oil, water, and electricity interact systematically for emergent gameplay." |
-| **Procedural Generation (PCG / WFC)** | Algorithmically generating constrained maps/dungeons (e.g., Wave Function Collapse, BSP) | "Generate guaranteed-connected roguelike dungeons with BSP or Wave Function Collapse." |
-| **Economy Sink & Faucet** | Sources generating currency vs drains removing it so the economy never hyperinflates | "Audit every gold faucet and sink so late-game players always have meaningful spends." |
-| **Pity System / Pseudo-Random Distribution** | Smoothing extreme unlucky streaks to make RNG feel fair | "Use Pseudo-Random Distribution (PRD) for crits and add soft/hard pity on drops." |
-
----
-
-## 3. Physics, Camera, AI, Audio & Netcode
-
-| Term | Plain-English Meaning | How to Use in Vibe Coding |
-|---|---|---|
-| **Fixed Timestep** | Run physics at a fixed `dt` (e.g., 60Hz) and interpolate rendering so 144Hz monitors don't break collision | "Decouple simulation with a fixed timestep accumulator and render interpolation." |
-| **Camera Deadzone & Look-Ahead** | Ignore tiny micro-movements and shift camera slightly ahead of player velocity | "Add a deadzone, velocity look-ahead, and critically damped spring follow to the 2D camera." |
-| **Spatial Hash / Quadtree / Octree** | Spatial partitioning that replaces $O(N^2)$ brute-force collision checks | "Switch collision checks to a spatial hash grid once entity count exceeds 500." |
-| **Hitbox vs Hurtbox** | Generous attack boxes paired with forgiving (slightly smaller) player hurtboxes | "Separate hitboxes from hurtboxes and shrink the player hurtbox by 15% for fair dodges." |
-| **NavMesh / Behavior Tree / GOAP** | Industry-standard NPC pathfinding and modular decision architectures | "Refactor the 1,000-line boss `if/else` block into a clean Behavior Tree." |
-| **Boids / Flocking & Steering Behaviors** | Separation, alignment, and cohesion so enemy swarms surround naturally without stacking | "Add separation steering to melee enemies so they fan out instead of collapsing onto one pixel." |
-| **Client-Side Prediction & Server Reconciliation** | Instant local responsiveness reconciled smoothly against authoritative server snapshots | "Add client-side prediction and server reconciliation for multiplayer movement." |
-| **Rollback Netcode** | Keep simulating predicted remote inputs; rewind and resimulate cleanly when late packets arrive | "Use deterministic game state + rollback netcode for crisp 1v1 competitive play." |
-| **Entity Interpolation & Lag Compensation** | Smooth remote avatar rendering + server-side historical rewind for hitscan shots | "Render remote players with 100ms entity interpolation and server-side lag compensation." |
-| **Object Pooling** | Pre-allocate and recycle bullets, particles, and damage numbers to eliminate GC spikes | "Put bullets, VFX particles, and floating damage text into object pools — zero runtime allocs." |
-| **Adaptive Audio & Pitch Randomization** | Seamless exploration-to-combat stems; ±5% random pitch shift kills repetitive "machine-gun" SFX | "Apply ±5% pitch randomization to footsteps and gunfire." |
+| **Diegetic UI (4-Quadrant UI Taxonomy)** 🥔 `@poteto` | `@poteto`'s signature example to `@xQc`! Embed ammo, health, and heat directly into weapons/gear (Diegetic) instead of cluttering the screen with Non-Diegetic HUD bars | "Replace the HUD overheat bar with a glowing Diegetic UI gauge on the weapon model itself." |
+| **ECS (Entity Component System) & Archetype Storage** | Abandon deep OOP inheritance trees; pack identical component arrays contiguously in RAM to run 100,000 units/bullets at 120fps | "Architect bullet/enemy simulation with data-oriented Archetype ECS for cache-friendly 120fps scale." |
+| **Continuous Collision Detection (CCD / Swept AABB)** | Stops fast bullets or high-speed dashes from silently teleporting right through thin walls (tunneling) | "Enable Swept AABB / CCD on fast projectiles and dash moves to eliminate wall tunneling." |
+| **Inverse Kinematics (IK) & Foot Locking** | Plants character feet realistically on stairs and slopes instead of floating/sliding like plastic dolls | "Add Two-Bone leg IK with ground raycast foot locking so characters grip slopes cleanly." |
+| **Motion Matching & Root Motion** | Modern AAA technique (*The Last of Us*, *For Honor*) replacing bloated animation state machines by querying the best-matching pose frame in real time | "Use root motion or lightweight Motion Matching to kill foot-sliding on starts and sharp turns." |
+| **Procedural Animation (Spring-Damper Rig)** | Zero hand-keyed frames — a few lines of second-order spring physics bring capes, spider legs, and weapon recoil to life | "Drive weapon recoil, camera bob, and quadruped legs with second-order spring-damper procedural animation." |
+| **Rollback Netcode (GGPO) & Determinism** | Zero local input lag even across 150ms ocean pings: simulate predicted remote inputs, rewind and resimulate cleanly when late packets arrive | "Use deterministic fixed-point state + GGPO-style rollback netcode for crisp competitive play." |
+| **Client-Side Prediction, Reconciliation & Lag Comp** | The FPS/action multiplayer trinity: instant local feel, authoritative server correction, and historical hitbox rewind on shots | "Implement client-side prediction, server reconciliation, and historical-snapshot lag compensation." |
+| **GOAP / Utility AI / Influence Maps** | Enemies stop acting brain-dead: flank around fire zones via influence heatmaps and score dynamic priorities via utility curves | "Give squad AI an influence map to avoid kill zones and flank, driven by Utility AI curves." |
+| **Grayboxing / Whiteboxing** | Validate jump arcs, sightlines, cover height, and combat pacing with plain untextured blocks before touching 3D art | "Graybox the entire level layout and validate sightlines/pacing before importing final assets." |
+| **Sightlines, Leading Lines & Weenie** | Disney & *Elden Ring*'s invisible tutorial: a glowing distant landmark ("Weenie") and architectural lines pull players naturally with zero ugly quest arrows | "Design level composition with clear sightlines and a distant landmark Weenie — delete floating 3D waypoint arrows." |
+| **AI Director & Dynamic Pacing Beats** | *Left 4 Dead*'s legendary tension engine: monitors player stress/health to alternate intense crescendos with eerie quiet recovery beats | "Add a lightweight AI Director cycling pacing beats (Build-Up → Peak → Relax) based on player stress." |
+| **Hit Confirmation, Whiff Punish & Frame Advantage** | The deep mind-game of great combat: explicit on-hit / on-block frame advantage creates real risk-reward spacing | "Tune explicit on-hit and on-block frame advantage so whiff punishing and spacing matter." |
+| **Audio Ducking / Sidechain & Acoustic Occlusion** | Explosions/dialogue momentarily dip music (ducking); footsteps behind walls get low-pass filtered (occlusion) — instant immersion boost | "Sidechain-duck BGM during explosions/VO and apply low-pass acoustic occlusion to sounds behind walls." |
+| **Barks (Contextual NPC Lines)** | Short cooldown-gated callouts ("Reloading!", "Flanking left!") that make worlds feel alive while doubling as non-UI tactical telemetry | "Add cooldown-deduped contextual barks so allies and enemies telegraph battlefield state organically." |
+| **Trauma-Based Camera Shake & Look-Ahead Deadzone** | `shake = trauma² × PerlinNoise` paired with velocity look-ahead delivers visceral weight without motion sickness | "Use trauma-squared Perlin camera shake with velocity look-ahead and a gentle deadzone." |

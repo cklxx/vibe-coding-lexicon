@@ -1,51 +1,45 @@
 # 07 · 大模型算法 (LLM & AI Algorithms)
 
-> 调参、做微调、搭评测、设计 Agent——懂大模型算法词汇，你和 AI 讨论架构方案时就不会停留在"调高 temperature"的表面。
+> 基础词让你能独立微调和评测模型；高阶词直接对齐前沿 Frontier Lab（DeepSeek / OpenAI / Anthropic / xAI）的最新架构、优化器、RL 与可解释性突破。
+>
+> - **🟢 基础组**：Transformer、预训练、SFT/RLHF/GRPO 与评测基本功
+> - **🔥 高阶提升组**：超参零样本迁移、正交优化器、前沿稀疏架构、过程奖励与机制可解释性
 
 ---
 
-## 一、模型架构与注意力机制 (Architecture & Attention)
+## 🟢 基础组（Foundation）
 
 | 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **Self-Attention / Causal Mask** | 自注意力与因果掩码 | Token 间动态路由信息，自回归生成中遮住未来 Token 防泄漏 | 「检查多模态拼接序列的 Attention Mask，确认前缀双向、文本段 Causal Mask」 |
-| **GQA / MQA / MLA** | 分组查询 / 多查询 / 多头潜在注意力 | 共享或低秩压缩 KV 头，大幅降低长上下文 KV Cache 显存占用（DeepSeek MLA） | 「对比 GQA 与 MLA 在 128K 上下文下的 KV Cache 内存开销」 |
-| **RoPE / YaRN / NTK-Aware Scaling** | 旋转位置编码与长度外推 | 通过复数旋转注入相对位置信息，以及将上下文窗口外推至更长长度的方法 | 「把 32K 模型外推到 128K 时采用 YaRN 缩放 RoPE 频率，而不是直接插值崩掉」 |
-| **MoE (Mixture of Experts)** | 混合专家模型 | 每层由路由器（Router）为每个 Token 只激活 Top-K 专家，实现大参数低算力 | 「分析细粒度 MoE 的 Router 负载不均问题，检查 Auxiliary-Loss-Free 偏置平衡」 |
-| **Shared Expert vs Routed Expert** | 共享专家与路由专家 | 每个 Token 必经的通用知识专家 + 按输入动态挑选的专精专家 | 「做 MoE 压缩时保留 Shared Expert 高精度，重点压冷门 Routed Experts」 |
-| **RMSNorm / Pre-Norm / QK-Norm** | 均方根归一化与 QK 归一化 | 简化 LayerNorm 加速计算；QK-Norm 专门抑制深层模型注意力 Logits 爆炸 | 「训练深层 Transformer 出现 Loss Spike，给 Attention 加上 QK-Norm 稳住」 |
-| **SwiGLU** | 门控线性单元激活 | 现代 LLM FFN 的标配门控激活结构，表达力强于 ReLU/GELU | 「按现代标准用 SwiGLU（hidden dim 对齐 8/3 倍并取整）搭建 FFN 模块」 |
-| **Residual Stream** | 残差流 | Transformer 贯穿各层的"主干信息高速公路"，各层只是往里做读写增量 | 「从 Residual Stream 视角做激活探测（Linear Probing）定位知识所在层」 |
-| **Linear Attention / SSM (Mamba / GDN)** | 线性注意力与状态空间模型 | 将注意力复杂度从 $O(N^2)$ 降到 $O(N)$、常驻固定状态大小的混合架构底座 | 「超长序列流式处理对比 Full Attention 与 Hybrid SSM/Linear Attention 的吞吐与召回」 |
-| **BPE / Tokenization & Fertility** | 字节对编码与分词生育率 | 文本切分成 Token 的方式；Fertility 衡量同一句中文/代码消耗多少 Token | 「评估不同 Tokenizer 在代码和中文上的 Fertility 与压缩率」 |
+| **Self-Attention & Causal Mask** | 自注意力与因果掩码 | Token 间动态路由；生成期遮住未来位置防泄漏 | 「核对多模态拼接 Attention Mask：图像前缀双向、文本段严格 Causal Mask」 |
+| **GQA / MQA / MLA** | 分组/多查询/多头潜在注意力 | 共享或低秩压缩 KV 头大幅压低长上下文显存占用 | 「对比 GQA 与 MLA 在 128K 下的 KV Cache 显存开销」 |
+| **RoPE / YaRN / NTK Scaling** | 旋转位置编码与长度外推 | 注入相对位置并把上下文窗口外推到更长长度 | 「32K 外推到 128K 用 YaRN 频率缩放，避免直接插值崩坏」 |
+| **MoE (Shared vs Routed Expert)** | 混合专家（共享 vs 路由） | 每 Token 只激活 Top-K 专家，大参数低算力 | 「压缩 MoE 时保 Shared Expert 高精度，重点压冷门 Routed Experts」 |
+| **RMSNorm / SwiGLU / QK-Norm** | 现代 Transformer 标配组件 | 高效归一化、门控激活以及抑制深层注意力 Logits 爆炸 | 「深层模型出现 Loss Spike，给 Attention 补上 QK-Norm」 |
+| **Scaling Laws & WSD Schedule** | 缩放定律与预热-平稳-退火调度 | 拟合算力最优配比 + 无需定死总步数随时分支退火 | 「先跑小模型 isoFLOPs 拟合曲线，学习率换 WSD Schedule」 |
+| **MinHash Deduplication & Data Mixture** | 语料去重与数据配比 | 踢掉重复垃圾网页，在退火期提纯代码与推理数据占比 | 「预训练加文档级 MinHash LSH 去重，退火阶段拉高高质量代码配比」 |
+| **SFT / DPO / PPO / GRPO / RLVR** | 后训练与可验证奖励 RL | 从冷启动微调到无 Critic 组内相对优势 + 确定性裁判（编译器/单测）强化学习 | 「代码数学任务优先用 GRPO + RLVR，用单测通过率代替黑盒打分」 |
+| **Reward Hacking & Entropy Collapse** | 奖励作弊与熵坍塌 | 模型钻裁判空子拿假高分，或过早丧失探索多样性 | 「监控响应长度暴涨与策略熵，做环境隔离防 Agent 改测试骗分」 |
+| **Pass@k / PPL / Contamination / LLM-as-a-Judge** | 核心评测体系 | 多次采样上限、困惑度、防评测泄漏与带细化 Rubric 的自动裁判 | 「评测同时报 `pass@1` 和 `pass@16`，LLM 裁判配明确 Rubric + 位置交换去偏」 |
 
 ---
 
-## 二、预训练与数据工程 (Pre-Training & Data)
+## 🔥 高阶提升组（Mastery · 一词封神）
 
-| 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
+| 英文术语 | 中文 | 为什么惊艳（认知跃迁） | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **Scaling Laws & Chinchilla Optimal** | 缩放定律与计算最优配比 | 参数量、数据量与算力之间的幂律关系，以及推理优先下的"过训练（Over-training）"策略 | 「按固定算力预算先跑小尺寸 isoFLOPs 曲线拟合 Scaling Laws」 |
-| **Data Mixture & Curriculum Learning** | 数据配比与课程学习 | 不同语料（代码、数学、网页）的权重配比与由易到难的阶段调度 | 「在 Mid-training 退火阶段提高高质量代码和长上下文数据的 Data Mixture 比例」 |
-| **Deduplication (MinHash / LSH / Exact)** | 语料去重 | 剔除重复网页与模板垃圾，显著提升样本效率并防模型背诵 | 「预训练清洗管线加上文档级 MinHash LSH 模糊去重 + 段落级精确去重」 |
-| **WSD Schedule (Warmup-Stable-Decay)** | 预热-平稳-退火学习率调度 | 无需提前定死总步数，随时可分支退火出高质量 checkpoint 的现代 LR 策略 | 「把 Cosine Decay 换成 WSD Schedule，方便中途接续训练和不同退火配比实验」 |
-| **Perplexity (PPL)** | 困惑度 | 衡量语言模型对测试语料预测不确定性的核心指标（越低越好） | 「量化/剪枝前后在 WikiText-2 和领域代码集上同时测 PPL 漂移」 |
-| **Loss Spike & Gradient Norm Clipping** | 损失尖峰与梯度裁剪 | 训练中偶发数值爆炸；通过监控 Grad Norm、跳坏批次与裁剪保证稳定 | 「记录每步 Grad Norm 与最大激活值，定位引发 Loss Spike 的异常数据样本」 |
-| **Synthetic Data & Self-Play** | 合成数据与自我博弈 | 用强模型或可验证环境（代码/数学/模拟器）大规模生成高质量训练轨迹 | 「构建带单元测试过滤的 Synthetic Data 管线，只保留通过执行验证的解题轨迹」 |
-
----
-
-## 三、后训练、强化学习与评测 (Post-Training, RL & Evals)
-
-| 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
-|---|---|---|---|
-| **SFT (Supervised Fine-Tuning)** | 监督微调 | 用高质量指令-回答对教会基础模型对话格式与领域风格 | 「先用少量高纯度样本做 Cold-Start SFT，再进 RL 阶段」 |
-| **RLHF / DPO / PPO / GRPO** | 偏好对齐与策略优化算法 | 从人类偏好、成对偏好（DPO）到无 Critic 组内相对优势优化（GRPO） | 「数学与代码任务优先用 GRPO（免 Value Model 显存开销），按组内相对奖励更新」 |
-| **RLVR (RL with Verifiable Rewards)** | 可验证奖励强化学习 | 用编译器、单测、数学求解器等确定性裁判替代黑盒打分模型做 RL | 「把任务拆成可自动校验的输出格式，上 RLVR 避开 Reward Model 偏置」 |
-| **Reward Hacking** | 奖励作弊 | 模型钻空子拿高分却违背真实意图（如狂写废话、改测试文件骗过单测） | 「检查 RL 训练日志里的长度暴涨和作弊行为，加环境隔离防 Reward Hacking」 |
-| **KL Penalty & Entropy Collapse** | KL 惩罚与熵坍塌 | 限制策略偏离参考模型太远；熵坍塌指模型过早失去探索多样性 | 「监控策略熵曲线，微调 KL Penalty 和 Clip Range 防止 Entropy Collapse」 |
-| **Test-Time Compute / Reasoning Trace** | 测试时算力扩展 | 让模型在推理时花更多思维链/搜索步数换取难题准确率跃升 | 「对比同一任务下不同 Thinking Budget（Test-Time Compute）的准确率曲线」 |
-| **Distillation (Logit-KL / On-Policy)** | 知识蒸馏（Logit 级 / 在线策略） | 让小模型对齐大教师模型的输出分布，保留能力大幅降本 | 「用 On-Policy Distillation 解决离线蒸馏的 Exposure Bias（分布偏移）」 |
-| **Pass@k & Majority Voting (Self-Consistency)** | 多次采样通过率与自洽投票 | 采样 k 次至少一次对的概率，衡量模型潜在能力上限而非单次运气 | 「评测代码和数学模型同时报 `pass@1` 和 `pass@16`，区分能力缺失与采样方差」 |
-| **Data Contamination & Benchmark Saturation** | 数据污染与基准饱和 | 评测题漏进训练集导致虚高分，或旧榜单大家都 99% 失去区分度 | 「自建动态私有评测集，避免被公开榜单的 Data Contamination 误导」 |
-| **LLM-as-a-Judge & Rubric** | 大模型裁判与细化评分量表 | 用强模型配合明确的逐项打分标准（Rubric）自动评估开放式输出 | 「写死带锚点示例的 Rubric 和 Pairwise 交换顺序去位置偏置，搭建 LLM-as-a-Judge」 |
+| **$\mu$P (Maximal Update Parametrization)** | 最大更新参数化 | 炼丹终极外挂：在 **100M 小模型上调好的学习率和初始化，零试错直接平移到 100B 巨模型依然最优**，省下数百万美元调参算力 | 「按 $\mu$P 规则缩放各层初始化方差和学习率，用小代理模型做完超参扫频再一键放大」 |
+| **Muon Optimizer (Newton-Schulz Orthogonalization)** | Muon 正交化动量优化器 | 近年超越 AdamW 的重磅突破：用快速 Newton-Schulz 迭代对 2D 权重矩阵动量做正交化，显著提升样本效率与收敛速度 | 「2D 隐藏层权重切换 Muon 优化器（保留 Embedding/LM Head 用 AdamW），对比同等步数 Loss 曲线」 |
+| **Multi-Token Prediction (MTP)** | 多 Token 联合预测 | 训练时一步同时预测未来多个 Token 显著增强表征规划力，推理时还免费白嫖现成的投机解码草稿头（DeepSeek-V3 标配） | 「在预训练目标加入 MTP 预测头，推理阶段直接复用作零额外训练的 Speculative Draft Head」 |
+| **Native Sparse Attention (NSA / DSA)** | 原生硬件对齐稀疏注意力 | 不再是事后硬剪枝，而是从预训练阶段端到端学习"压缩块 + 精选块 + 滑动窗"三路硬件对齐稀疏，超长上下文又快又不掉点 | 「研究超长序列（256K+）训练推理加速时，对比 Full Attention 与硬件块对齐的 Native Sparse Attention」 |
+| **Hybrid Linear Attention / Gated DeltaNet** | 混合线性注意力与门控 Delta 规则 | 用固定大小递归状态（如 Gated DeltaNet / Mamba-2）穿插少量 Full Attention 层，兼顾 $O(N)$ 超长吞吐与精确回忆（Needle-in-Haystack） | 「探索 3:1 Hybrid 架构（3 层 Gated DeltaNet + 1 层 Full Attention）平衡长文本召回与显存」 |
+| **Auxiliary-Loss-Free Load Balancing** | 无辅助损失 MoE 负载均衡 | 传统辅助平衡损失会与主交叉熵打架伤模型智商；改用不回传梯度的动态偏置（Dynamic Bias）微调路由，平衡与精度双赢 | 「MoE 路由抛弃重权重 Aux Loss，改用 Auxiliary-Loss-Free 动态偏置项调节专家负载」 |
+| **DAPO / Dr.GRPO (Clip-Higher & Dynamic Sampling)** | 进阶推理 RL 配方 | 精准修复原版 GRPO 的长度偏置和熵坍塌：放宽正向剪裁上限（Clip-Higher）鼓励探索低概率神来之笔 + 剔除全对/全错的零梯度样本 | 「RLVR 训练掉熵停滞时，切到 DAPO / Dr.GRPO：去长度归一化偏置、开 Clip-Higher、过滤零方差组」 |
+| **Logit Soft-Capping & Z-Loss** | Logit 软截断与 Z-Loss 稳定项 | 用 `cap * tanh(logits / cap)` 和惩罚 Partition Function 偏移，彻底封死万亿级训练和 RL 阶段的数值爆炸 | 「注意力和输出层加上 Logit Soft-Capping 或 Router Z-Loss，预防长训数值发散」 |
+| **Process Reward Model (PRM) vs Outcome Reward (ORM)** | 过程奖励模型 vs 结果奖励模型 | 不只看最终答案对不对，而是对推理链的**每一步中间推导打分**，配合树搜索把小模型推到超大模型智商 | 「难题推理引入 PRM 逐步打分 + Beam/MCTS 树搜索，替代单纯依赖最终答案的 ORM」 |
+| **On-Policy Distillation (GKD) & Exposure Bias** | 在线策略蒸馏与暴露偏差 | 离线拿教师语料做 SFT 时，学生一到推理自己生成就会踩进从未见过的状态分布（Exposure Bias）；让学生自己采样再让教师在每步打 Logit-KL 彻底治本 | 「模型压缩/小模型对齐别只做离线 SFT，改用 On-Policy Logit-KL Distillation 消除 Exposure Bias」 |
+| **Hyper-Connections / mHC (Manifold-Constrained)** | 流形约束超连接 | 把单通道残差流拓宽为多流可学习混合，并用双随机矩阵（Birkhoff 流形）约束信号能量守恒，突破经典 Residual 表达天花板同时极稳 | 「前沿架构实验评估 Manifold-Constrained Hyper-Connections 对深层梯度传播与收敛速度的增益」 |
+| **Mechanistic Interpretability (SAE / Activation Steering)** | 机制可解释性（稀疏自编码器与激活引导） | 用 Sparse Autoencoder 从混乱神经元叠加（Superposition）中拆解出人类可读的单义特征（如"金门大桥""安全拒答"），甚至直接拨动激活向量改行为 | 「在残差流上训练 Sparse Autoencoder 或做 Linear Probing / Activation Steering 定位特定行为回路」 |
+| **Grokking (Delayed Generalization)** | 顿悟现象（延迟泛化） | 模型早把训练集背到 100% 精度后，在权重衰减驱动下继续多训很久，突然有一天泛化精度从 0% 垂直飙到 100%（从死记硬背相变出通用电路） | 「小样本算法/推理实验别看到训练 Loss 归零就早停，观察 Weight Decay 下的 Grokking 相变曲线」 |
+| **Synthetic Data Collapse (Model Autophagy)** | 合成数据递归坍塌 | 模型反复吃自己未经外部验证的吐出物会迅速丢失分布长尾变成复读机——必须注入**外部不可伪造真值（编译器/仿真器/真实世界）** | 「设计合成数据飞轮时强制引入可执行验证器（Ground-Truth Filter），杜绝 Model Collapse」 |
+| **Test-Time Training (TTT)** | 测试时在线微调 | 在推理拿到难题瞬间，利用上下文做几步极速梯度更新把临时知识写进快权重，超越纯上下文学习上限 | 「面对长文档新规则或 ARC 类强泛化难题，评估 Test-Time Training 相比纯 In-Context Learning 的提升」 |

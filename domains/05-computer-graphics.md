@@ -1,52 +1,47 @@
-# 05 · 图形学与实时渲染 (Computer Graphics & Rendering)
+# 05 · 图形学与实时渲染 (Computer Graphics & Real-Time Rendering)
 
-> 画面为什么「塑料感重」「帧率暴跌」「锯齿闪烁」？把图形学管线的词说准，AI 立刻能给出 Shader 级与 GPU 级的正确解法。
-
----
-
-## 一、渲染管线与材质着色 (Pipeline, Shaders & Materials)
-
-| 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
-|---|---|---|---|
-| **PBR (Physically Based Rendering)** | 基于物理的渲染 | 遵循能量守恒的现代材质体系（Albedo / Metallic / Roughness / Normal） | 「把旧的 Phong 光照换成标准 Metallic-Roughness PBR 工作流，消除塑料感」 |
-| **BRDF** | 双向反射分布函数 | 描述光线击中物体表面后向各个方向反射比例的数学模型（如 Cook-Torrance） | 「微调高光项 GGX BRDF 的粗糙度映射，让金属质感更真实」 |
-| **Shader (Vertex / Fragment / Compute / Mesh)** | 着色器 | 在 GPU 上并行执行的顶点变换、像素着色、通用计算与网格着色程序 | 「把大量粒子位置更新从 CPU 迁到 Compute Shader 里跑」 |
-| **Forward+ vs Deferred Shading** | 前向+ vs 延迟渲染 | 多光源场景下延迟渲染把几何信息先写入 G-Buffer，再按屏幕像素统一算光照 | 「场景超过 100 盏动态点光源，切到 Forward+ 或 Deferred Shading」 |
-| **G-Buffer** | 几何缓冲 | 延迟渲染中存放每个像素位置、法线、反照率、粗糙度的多张离屏纹理 | 「优化 G-Buffer 打包格式，把法线用八面体编码（Octahedral Encoding）省带宽」 |
-| **Draw Call Batching / GPU Instancing** | 合批与 GPU 实例化 | 把成千上万棵草/树/子弹合并成 1 次 Draw Call 交给 GPU 绘制 | 「这 10,000 根草别逐个 Draw，用 GPU Instancing + 矩阵缓冲一次画完」 |
-| **Early-Z / Z-Prepass** | 提前深度测试 / 深度预通道 | 先画一遍纯深度筛掉被遮挡像素，避免昂贵的片元着色白算（Overdraw） | 「复杂地形和植被开启 Z-Prepass，减少 Pixel Shader Overdraw」 |
-| **Alpha Testing vs Alpha Blending** | 透明裁剪 vs 半透明混合 | 镂空树叶用 Cutout（不需排序）；玻璃烟雾用半透明混合（需从后往前排序） | 「铁丝网和树叶用 Alpha-to-Coverage / Alpha Testing，避免透明排序错乱」 |
-| **Normal Mapping / Parallax Occlusion Mapping** | 法线贴图 / 视差遮挡贴图 | 不增加多边形数量，在像素级模拟凹凸细节与立体深度 | 「地面砖块加上 Normal Map + Parallax Occlusion Mapping 增加立体感」 |
-| **UV Unwrapping & Texel Density** | UV 展开与纹素密度 | 把 3D 表面展平映射到 2D 贴图，并保持各物体表面清晰度一致 | 「检查建筑墙面和柱子的 Texel Density，避免有的地方清晰有的地方糊成马赛克」 |
+> 基础词告别「塑料光照」与「20 FPS 卡顿」；高阶词直接直达 UE5 Nanite、ReSTIR、Radiance Cascades 和现代 GPU 驱动渲染管线的最前沿。
+>
+> - **🟢 基础组**：现代实时渲染管线与材质光照基本功
+> - **🔥 高阶提升组**：GPU 驱动管线、革命性实时 GI、抗锯齿时域算法与数值防闪烁黑科技
 
 ---
 
-## 二、光照、阴影与后处理 (Lighting, Shadows & Post-Processing)
+## 🟢 基础组（Foundation）
 
 | 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **Global Illumination (GI) & IBL** | 全局光照与基于图像的光照 | 间接反弹光与环境贴图（HDRI）照明，决定画面真实感的 80% | 「加上环境贴图 IBL + 简单漫反射 GI 探针，别让阴影处死黑一片」 |
-| **Ray Tracing / Path Tracing** | 光线追踪 / 路径追踪 | 物理追踪光线弹射计算真实反射、折射与软阴影 | 「用 Path Tracing 参考渲染校验实时光栅化场景的光照基调」 |
-| **BVH (Bounding Volume Hierarchy)** | 包围体层次结构 | 加速光线求交与碰撞查询的树形空间结构 | 「给自定义 CPU/GPU 光追器建 SAH 优化的 BVH，替代遍历所有三角形」 |
-| **Shadow Maps / CSM / PCF / PCSS** | 阴影贴图与软阴影 | 级联阴影（CSM）解决远近分辨率矛盾；PCF/PCSS 消除锯齿实现接触硬化软阴影 | 「大室外场景上 4 级 Cascaded Shadow Maps + Normal Bias 消除 Shadow Acne（阴影粉刺）」 |
-| **Ambient Occlusion (SSAO / GTAO / RTAO)** | 环境光遮蔽 | 压暗墙角、缝隙、接触面底部，让物体"真正踩在地上"不发飘 | 「加上 GTAO 环境光遮蔽，立刻消除场景物体悬浮感」 |
-| **Screen-Space Reflections (SSR)** | 屏幕空间反射 | 利用当前屏幕缓冲做低开销的积水/地板实时反射 | 「湿润路面加 SSR，并在屏幕边缘平滑回退到 Cubemap 反射」 |
-| **Tone Mapping (ACES / AgX)** | 色调映射 | 把 HDR 高动态范围亮度优雅压回显示器 SDR，防高光死白过曝 | 「全链路用 Linear Color Space 计算，最后统一走 ACES / AgX Tone Mapping 再转 sRGB」 |
-| **Bloom & Volumetric Fog** | 泛光与体积雾 | 高光溢出柔光与丁达尔光束氛围感 | 「在 HDR 空间加阈值可控的物理 Bloom，加一点高度雾拉开空间纵深」 |
-| **Color Grading & LUT** | 调色与颜色查找表 | 通过 3D LUT 统一整场画面的电影级色彩氛围 | 「后处理末尾加一个 3D LUT Color Grading 通道统一视觉风格」 |
-| **Subsurface Scattering (SSS)** | 次表面散射 | 光线穿透皮肤、玉石、树叶内部散射出的通透感 | 「角色皮肤和薄树叶开 Subsurface Scattering，告别蜡像感」 |
+| **PBR (Albedo / Metallic / Roughness / Normal)** | 基于物理的渲染 | 遵循能量守恒的现代材质体系，彻底告别旧式塑料感 | 「把 Phong 光照替换成标准 Metallic-Roughness PBR 工作流」 |
+| **BRDF (GGX)** | 双向反射分布函数 | 描述表面微平面高光反射分布的数学核心 | 「调整 GGX BRDF 粗糙度映射，让金属高光过渡更自然」 |
+| **Vertex / Fragment / Compute Shader** | 顶点 / 片元 / 计算着色器 | GPU 并行几何变换、像素着色与通用计算管线 | 「把 10 万粒子物理更新从 CPU 迁到 Compute Shader」 |
+| **Forward+ vs Deferred Shading (G-Buffer)** | 前向+ vs 延迟渲染 | 多光源场景下通过分块光照或 G-Buffer 把复杂度从 $O(N \times L)$ 压平 | 「动态点光源超过 50 盏，切到 Forward+ 或 Deferred Shading」 |
+| **GPU Instancing & Draw Call Batching** | GPU 实例化与合批 | 1 次 Draw Call 画出 10,000 棵草或小行星 | 「这 10,000 根草全部走 GPU Instancing + 矩阵缓冲一次绘制」 |
+| **Early-Z / Z-Prepass** | 深度预通道 | 先画纯深度剔除被遮挡像素，消灭昂贵片元 Overdraw | 「密林和城市建筑开启 Z-Prepass 减少 Pixel Shader Overdraw」 |
+| **Global Illumination (GI) & IBL** | 全局光照与环境贴图照明 | 间接反弹光与 HDRI 环境光，决定 80% 的真实质感 | 「加上 HDRI IBL + 简易漫反射 GI，别让阴影死黑一片」 |
+| **Shadow Maps / CSM / PCF** | 阴影贴图与级联软阴影 | 4 级 CSM 兼顾近景锐利与远景覆盖，PCF 柔化边缘 | 「室外大场景上 4 级 Cascaded Shadow Maps + Normal Bias 消 Shadow Acne」 |
+| **Ambient Occlusion (GTAO / SSAO)** | 环境光遮蔽 | 压暗接触缝隙与墙角，让物体真正"踩在地上"不悬浮 | 「加上 GTAO 环境光遮蔽，立刻消除场景物体发飘感」 |
+| **Tone Mapping (ACES / AgX) & Linear Space** | 线性空间与电影色调映射 | 全链路线性空间算光，末尾用 ACES/AgX 把 HDR 优雅压回 SDR 防高光死白 | 「光照全程 Linear Space 计算，末尾统一走 AgX / ACES Tone Mapping 再转 sRGB」 |
+| **Frustum / Occlusion Culling & LOD** | 视锥/遮挡裁剪与多级细节 | 看不见的直接不画，远处的自动降面数 | 「先加 Frustum Culling + 3 级 LOD，室内再加遮挡裁剪」 |
+| **Mipmapping / Anisotropic / Quaternion** | 多级纹理、各向异性过滤与四元数 | 消除远处贴图闪烁、保斜视角清晰、避免 3D 旋转万向节死锁 | 「全纹理生 Mipmap 开 16x Anisotropic，3D 旋转全用 Quaternion + SLERP」 |
 
 ---
 
-## 三、几何、裁剪、数学与抗锯齿 (Geometry, Culling, Math & AA)
+## 🔥 高阶提升组（Mastery · 一词封神）
 
-| 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
+| 英文术语 | 中文 | 为什么惊艳（认知跃迁） | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **Frustum Culling & Occlusion Culling** | 视锥裁剪与遮挡裁剪 | 视野外的和被高墙挡住的物体直接不送 GPU | 「先做粗粒度 Frustum Culling，室内复杂场景再加 Hi-Z Occlusion Culling」 |
-| **LOD (Level of Detail) & Meshlets** | 多细节层次与微网格 | 远处的模型自动切换低面数版本，省下 80% 顶点开销 | 「大场景树木和建筑配 3 级 LOD，远处自动淡入 Billboard」 |
-| **Mipmapping & Anisotropic Filtering** | 多级渐远纹理与各向异性过滤 | 消除远处贴图摩尔纹闪烁，并保持斜视角地面的清晰度 | 「所有 3D 纹理生成 Mipmap 并开启 8x/16x Anisotropic Filtering」 |
-| **Anti-Aliasing (MSAA / TAA / FXAA / DLSS / FSR)** | 抗锯齿与超分 | 消除边缘狗牙与时间抖动的各类方案 | 「延迟渲染管线加上带运动矢量（Motion Vectors）的 TAA」 |
-| **Signed Distance Field (SDF)** | 有向距离场 | 用数学函数表示任意点到物体表面的最近距离，极适合无损字体、布尔融合与软阴影 | 「UI 字体和 2D 霓虹光效改用 MSDF/SDF 渲染，放大 10 倍依然锐利」 |
-| **Quaternion & Gimbal Lock** | 四元数与万向节死锁 | 用四元数做 3D 旋转与球面插值（SLERP），彻底避免欧拉角锁死 | 「3D 相机和骨骼旋转全部用 Quaternion + SLERP，别直接对欧拉角插值」 |
-| **Raymarching & Marching Cubes** | 光线步进与移动立方体 | 渲染体积云/分形/SDF，以及把体素场转成三角网格的核心算法 | 「做可破坏地形和体素洞穴用 Marching Cubes / Dual Contouring 生成平滑网格」 |
-| **Double Buffering & VSync / Frame Pacing** | 双缓冲、垂直同步与帧步调 | 消除画面撕裂并让每一帧间隔均匀，杜绝 Micro-stutter | 「排查明明 120 FPS 却感觉卡顿的问题，检查 Frame Pacing 而不是平均帧率」 |
+| **Radiance Cascades** | 辐射度级联 | 近年来实时全局光照最大突破之一：利用"近处重空间分辨率、远处重角度分辨率"的半影定理，**无噪声、零闪烁、100% 实时无限多光源软阴影与 2D/3D GI** | 「2D/2.5D 实时多光源软阴影和全局光照直接上 Radiance Cascades，彻底告别蒙特卡洛噪点」 |
+| **ReSTIR (GI / DI)** | 时空蓄水池重要性重采样 | 能在实时 60fps 下渲染**一百万盏动态面光源**的现代光追黑魔法：把像素间和帧间的优秀光线样本互相复用 | 「多光源实时光追引入 ReSTIR DI，用时空蓄水池复用把 1 spp 噪点压到接近收敛」 |
+| **Bindless Rendering & GPU-Driven Pipeline (`MultiDrawIndirect`)** | 无绑定资源与 GPU 驱动渲染 | CPU 不再逐个物体做裁剪和绑定纹理，把所有 Mesh 和材质索引塞进大数组，**让 GPU Compute Shader 自己裁剪自己发 Draw Call** | 「重构成 Bindless + Compute Frustum/Hi-Z Culling + `MultiDrawIndirect` GPU-Driven 管线，彻底消灭 CPU Draw Call 瓶颈」 |
+| **Visibility Buffer** | 可见性缓冲 | 取代臃肿的 4 张 G-Buffer：几何阶段只往屏幕写 1 个 64-bit `(InstanceID, TriangleID)`，大幅砍掉带宽并完美兼容微三角形 | 「带宽受限的高面数延迟管线改用 Visibility Buffer + Compute 材质分类着色」 |
+| **Virtual Geometry / Meshlets (Nanite-style DAG)** | 虚拟几何与微网格簇 | 把百万面模型切成 64–128 三角形一组的 Meshlets，构建无缝衔接的层级 DAG，按屏幕像素误差连续无缝切 LOD，零 Popping | 「探索 Mesh Shader + Meshlet 裁剪（Cluster Cone Backface Culling），按像素误差无缝切换细节」 |
+| **Reverse-Z Depth Buffer** | 反向深度缓冲 | 把传统 `[0, 1]` 深度反过来映射成近处 `1`、远处 `0` 配合浮点深度缓冲——**直接把远距离 Z-Fighting 闪烁精度提升数个数量级，近乎零成本** | 「3D 透视相机立刻开启 Reverse-Z Depth Buffer（无限远平面），彻底根治远景 Z-Fighting」 |
+| **Blue Noise Dithering** | 蓝噪声抖动 | 替代随机白噪声（满屏难看颗粒感）：蓝噪声把误差推向人眼最不敏感的高频区域，配合 TAA 一帧就像平滑高清 | 「光线步进、体积雾和阴影采样偏移全部换成时空 Blue Noise 蓝噪声纹理」 |
+| **Temporal Accumulation & Variance Clipping** | 时域累积与方差裁剪 | TAA / 实时降噪不拖影（Ghosting）的核心秘诀：用 3×3 邻域色彩均值与标准差把历史帧钳制在合理盒内 | 「给 TAA / 实时光追降噪加上 Motion Vectors 校验 + YCoCg 空间 Variance Clipping 消除运动鬼影」 |
+| **Render Graph / Frame Graph** | 渲染图 / 帧图架构 | 声明式描述每个 Pass 读写哪些纹理，引擎自动做死 Pass 剔除、显存瞬态别名复用（Aliasing）和精准 Barrier 同步 | 「别再手写脆弱的 Vulkan/DX12 Barrier 了，引入 Render Graph 自动管理显存复用与同步屏障」 |
+| **Multiple-Scattering Microfacet Energy Compensation** | 多重散射微平面能量补偿 | 标准 GGX 在高粗糙度金属上会莫名发黑（丢能量）；加上 Kulla-Conty 多重散射补偿立刻恢复真实金属光泽 | 「给高粗糙度 PBR 材质补上 Kulla-Conty Multiple-Scattering 能量补偿项，告别发灰金属」 |
+| **Dual-Quaternion Skinning** | 双四元数蒙皮 | 解决传统线性混合蒙皮（LBS）在手腕/腰部大角度扭转时塌陷成"拧糖纸"（Candy-Wrapper Artifact）的优雅数学方案 | 「角色关节扭转变形改用 Dual-Quaternion Skinning 保持体积不塌陷」 |
+| **Spherical Harmonics (SH) Irradiance** | 球谐函数光照编码 | 仅用 9 个浮点系数（L2 SH）就把一整张 360° 漫反射环境光压进极小内存，光照探针实时插值飞快 | 「把 HDRI 漫反射环境光预积分成 L2 Spherical Harmonics 系数存进光照探针」 |
+| **Signed Distance Smooth-Min (`smin`) & MSDF** | 有向距离平滑融合与多通道 SDF | `smin` 让 3D 几何像液态水银般丝滑融合；MSDF 保留文字锐角不发圆，放大 100 倍依然印刷级锋利 | 「UI 字体和矢量图标用 MSDF 渲染；液态/有机造型用 SDF + Polynomial `smin`」 |
+| **Wavefront Path Tracing** | 波前路径追踪 | 解决传统 Megakernel 光追线程发散（Warp Divergence）的神级架构：把光线按材质/阶段分队列紧凑批处理，GPU 利用率翻倍 | 「GPU 路径追踪从递归 Megakernel 重构成按阶段排队的 Wavefront Path Tracing」 |
+| **Async Compute Queues** | 异步计算队列 | 在光栅化阴影/几何的 GPU 空隙里并发塞入 SSAO、粒子和后处理 Compute Shader，白嫖 15–25% 免费帧率 | 「把粒子模拟和 GTAO 放进 Async Compute Queue，与 Shadow Pass 重叠执行」 |

@@ -1,48 +1,47 @@
 # 08 · Inference & Inference Acceleration
 
-> LLM serving is a battle against hardware memory bandwidth, VRAM capacity, latency SLOs, and kernel launch overhead. Speak Roofline and hardware terms, and AI starts writing production CUDA/Triton/serving code.
+> Foundation words make vLLM / SGLang fly. Mastery words drop straight into Hopper/Blackwell Tensor Cores, warp specialization, Hadamard rotation quantization, VQ LUT kernels, and disaggregated RDMA KV architectures.
+>
+> - **🟢 Foundation Tier**: Roofline modeling, KV cache, batching, standard quantization & fusion
+> - **🔥 Mastery Tier**: Hopper/Blackwell async kernels, ultra-low-bit VQ/rotation, zero-overhead scheduling & grammar decoding
 
 ---
 
-## 1. Metrics & Performance Modeling
+## 🟢 Foundation Tier
 
 | Term | Plain-English Meaning | How to Use in Vibe Coding |
 |---|---|---|
-| **Prefill vs Decode** | Parallel prompt ingestion (compute-bound) vs token-by-token autoregressive generation (memory-bandwidth-bound) | "Profile prefill and decode separately — their bottlenecks and optimizations are opposites." |
-| **Compute-Bound vs Memory-Bandwidth-Bound** | Waiting on Tensor Core FLOPs vs waiting on HBM to stream weights onto the chip | "Batch=1 decode is strictly memory-bandwidth-bound: cutting weight bytes beats cutting FLOPs 10:1." |
-| **Roofline Model & Arithmetic Intensity** | FLOPs/Byte ratio proving whether a kernel hits the bandwidth slope or compute ceiling | "Calculate this kernel's arithmetic intensity and plot it on the GPU roofline before optimizing." |
-| **TTFT / TPOT / ITL** | Time-To-First-Token, Time-Per-Output-Token, and Inter-Token Latency | "Set explicit SLOs: TTFT < 300ms for responsiveness and P99 ITL < 35ms for smooth streaming." |
-| **Goodput** | Real useful throughput achieved *while meeting* TTFT and TPOT SLOs (not raw over-batched TPS) | "Plot maximum SLO-compliant Goodput instead of unconstrained peak TPS." |
-| **Latency-Throughput Tradeoff** | Bigger batches boost GPU efficiency at the expense of per-user token speed | "Sweep batch size 1..256 and plot single-user TPOT vs aggregate throughput." |
+| **Prefill vs Decode** | Compute-bound parallel prompt ingestion vs memory-bandwidth-bound token generation | "Profile prefill and decode separately — their bottlenecks are polar opposites." |
+| **Roofline Model & Arithmetic Intensity** | FLOPs/Byte ratio proving whether a kernel hits bandwidth or compute ceilings | "Calculate arithmetic intensity and locate the kernel on the GPU roofline before tuning." |
+| **TTFT / TPOT / ITL / Goodput** | First-token, per-token, inter-token latency, and maximum SLO-compliant throughput | "Plot maximum Goodput under TTFT and ITL SLOs — not unconstrained peak TPS." |
+| **KV Cache & PagedAttention** | Cached historical K/V tensors managed like OS virtual memory pages to kill fragmentation | "Size 128K KV cache memory and manage blocks with PagedAttention." |
+| **Prefix Caching / RadixAttention** | Reuse KV prefixes across shared system prompts and multi-turn conversations (90% TTFT cut) | "Keep system prompts and tool definitions byte-identical to maximize Prefix Caching hits." |
+| **Continuous Batching & Chunked Prefill** | Iteration-level slot scheduling + splitting long prompts so one giant upload never stalls decode | "Enable iteration-level Continuous Batching and Chunked Prefill." |
+| **FlashAttention / FlashDecoding** | SRAM-tiled online softmax avoiding $O(N^2)$ HBM writes; Split-KV saturates SMs on long single decode | "Use FlashDecoding (Split-KV) to keep all SMs busy during single-request long-context decode." |
+| **PTQ / QAT / W4A16 / FP8 / MXFP4** | Quantization recipes & precision formats for bandwidth vs Tensor Core speedups | "Use W4A16/MXFP4 for low-batch edge decode; use FP8 W8A8 for high-throughput serving." |
+| **Speculative Decoding (Draft / Eagle / Medusa)** | Draft K tokens cheaply and verify in one target forward pass — mathematically lossless 2–3x speedup | "Attach Eagle-3 speculative decoding for lossless low-batch latency reduction." |
+| **Kernel Fusion & CUDA Graph** | Fuse small ops to skip HBM round-trips + capture launch graphs to eliminate Python/CPU overhead | "Fuse dequantization into GEMV and wrap the decode loop in CUDA Graphs." |
 
 ---
 
-## 2. KV Cache & Serving Engine Architecture
+## 🔥 Mastery Tier (Principal-Level Unlocks)
 
-| Term | Plain-English Meaning | How to Use in Vibe Coding |
+| Term | Why It's Jaw-Dropping | How to Use in Vibe Coding |
 |---|---|---|
-| **KV Cache** | Cached Key/Value tensors of past tokens avoiding quadratic recomputation per generated token | "Compute exact KV cache GB at 128K context, batch 32, and decide whether to enable FP8 KV." |
-| **PagedAttention** | OS-style virtual memory paging for non-contiguous KV blocks eliminating VRAM fragmentation (vLLM) | "Manage KV memory in fixed-size pages via block tables to stop mixed-length fragmentation." |
-| **Prefix Caching / RadixAttention** | Reusing already-computed KV prefixes across shared system prompts and multi-turn chats (SGLang) | "Keep system prompts and tool schemas byte-identical to maximize Prefix Caching hit rate." |
-| **Continuous Batching** | Iteration-level scheduling inserting new requests the instant any slot finishes | "Replace static batching with iteration-level continuous batching." |
-| **Chunked Prefill** | Splitting giant prompts into chunks interleaved with decode so one long input never freezes other users | "Enable Chunked Prefill so a 64K upload doesn't spike ITL for every active user." |
-| **Disaggregated Prefill-Decode** | Dedicated prefill nodes streaming KV cache over RDMA/NVLink to dedicated decode nodes | "Adopt disaggregated prefill-decode to eliminate prefill/decode interference under heavy load." |
-| **FlashAttention / FlashDecoding** | SRAM-tiled online softmax avoiding $O(N^2)$ HBM writes; FlashDecoding splits long KV sequences across SMs | "Use FlashDecoding (Split-KV) to saturate all SMs during single-request long-context decode." |
-| **KV Cache Offloading / Compression / Eviction** | Async tiering of cold session KV to CPU RAM/NVMe or importance-based token eviction | "Offload idle agent-session KV asynchronously to host RAM/NVMe with prefetching on resume." |
-
----
-
-## 3. Quantization, Speculative Decoding & GPU Kernels
-
-| Term | Plain-English Meaning | How to Use in Vibe Coding |
-|---|---|---|
-| **PTQ vs QAT** | Post-Training Quantization (fast calibration) vs Quantization-Aware Training (essential at ultra-low bits) | "Validate 4-bit with PTQ first; drop to QAT or logit-KL distillation when pushing to 2-bit/1-bit." |
-| **Weight-Only (W4A16) vs W8A8 / FP8 / MXFP4 / NVFP4** | Bandwidth-saving weight compression vs low-precision Tensor Core compute acceleration | "Use W4A16/MXFP4 for low-batch edge decode; use FP8 W8A8 for high-throughput serving." |
-| **AWQ / GPTQ / SmoothQuant / Vector Quantization (VQ)** | Salient channel protection, Hessian error compensation, outlier smoothing, and multi-D codebook VQ | "Apply SmoothQuant or Hadamard rotation before quantizing layers with severe activation outliers." |
-| **Speculative Decoding (Draft / Eagle / Medusa)** | Draft K tokens cheaply and verify in one parallel target forward pass — mathematically lossless | "Attach Eagle-3 speculative decoding for 2–3x lossless speedup on latency-sensitive low-batch traffic." |
-| **Kernel Fusion** | Combining small ops (RMSNorm + Quant + Residual Add) into one kernel to skip round-trips to HBM | "Fuse dequantization directly into the GEMV kernel so dequantized weights never touch HBM." |
-| **CUDA Graph** | Capturing and replaying the full forward launch sequence in one call to kill Python/CPU overhead | "Wrap the decode loop in CUDA Graphs to eliminate millisecond-scale kernel launch overhead." |
-| **Tensor Cores / Warp / SRAM / HBM** | Matrix units, 32-thread lockstep warps, on-chip shared memory, and off-chip high-bandwidth memory | "Do warp-level reductions, stage tiles in shared memory, and pad to avoid bank conflicts." |
-| **Memory Coalescing & Occupancy** | Contiguous per-warp HBM loads plus enough active warps to hide memory latency | "Verify coalesced HBM access and real achieved bandwidth in Nsight Compute." |
-| **Tiling & Double Buffering (TMA / Async Copy)** | Prefetching the next tile asynchronously into SRAM while computing on the current tile | "Add multi-stage software pipelining / double buffering in the Triton kernel to hide HBM latency." |
-| **Structured Sparsity (2:4) & Pruning** | Zeroing 2 of every 4 weights to unlock real 2x NVIDIA Sparse Tensor Core hardware speedups | "Unstructured sparsity gives zero speedup on GPUs — prune strictly to 2:4 structured sparsity." |
+| **Warp Specialization (Producer-Consumer Kernels)** | The defining Hopper/Blackwell kernel paradigm (FlashAttention-3/4): dedicated producer warps stream tiles via TMA while consumer warps feed Tensor Cores continuously with **zero stalls** | "Structure the Hopper kernel with Producer-Consumer Warp Specialization overlapping TMA loads and WGMMA." |
+| **Persistent Kernels / Megakernel** | Keep one persistent kernel resident across all SMs scheduling entire Transformer layers via on-GPU work queues, crushing launch and global barrier overhead to microseconds | "For extreme low-batch latency, explore fusing an entire layer into a Persistent Megakernel." |
+| **TMA (Tensor Memory Accelerator) & WGMMA / `tcgen05`** | Dedicated hardware multi-D tensor copy engine feeding Shared Memory asynchronously, freeing compute threads from address math | "Use TMA async tensor copies with WGMMA / Blackwell `tcgen05` inside CUTLASS/Triton kernels." |
+| **Shared Memory Swizzling (Bank Conflict Elimination)** | 32 threads hitting the same Shared Memory bank serialize 32x slower; XOR swizzle layouts drop bank conflicts to exactly zero | "Apply XOR swizzling to Shared Memory tiles and verify zero bank conflicts in Nsight Compute." |
+| **Register Pressure & Register Spilling** | Too many registers per thread collapses SM occupancy or spills silently to glacial HBM-backed local memory (`lmem`) | "Inspect `--ptxas-options=-v` for register count and `lmem` spills; trim tile sizes if spilling occurs." |
+| **Split-K / Stream-K GEMM** | When tiny-batch decode produces fewer output tiles than SMs, split the reduction K dimension across idle SMs to eliminate wave-quantization waste | "Enable Split-K or Stream-K scheduling on skinny decode GEMMs to eliminate tail-wave stalls." |
+| **Hadamard Transform / QuaRot / SpinQuant** | Orthogonal Walsh-Hadamard rotation spreads massive activation/weight outlier spikes uniformly across channels — making **4-bit/FP4 nearly lossless** | "Inject online/offline Hadamard rotation (QuaRot / SpinQuant) before 4-bit quantization to crush outliers." |
+| **FP8 Fine-Grained Block-Wise Scaling (1×128 / 128×128)** | Tensor-wide FP8 scaling collapses easily; DeepSeek-style 1×128 activation and 128×128 weight block scaling matches BF16 accuracy | "Upgrade coarse per-tensor FP8 to fine-grained 1×128 / 128×128 block-wise scaling." |
+| **Vector Quantization (VQ) & LUT-GEMV** | Breaks scalar 1–2 bit information-theoretic ceilings by packing 4–8 weights into multi-D codebook indices fused into on-chip LUT-GEMV kernels (fitting 500B+ MoEs on 1 box) | "Push past 2-bit with multi-D Vector Quantization + a fused Triton/CUDA LUT-GEMV kernel." |
+| **Hysteresis Dual-Tier Hot/Cold Expert Offloading** | Run 500B+ MoEs on a single machine with **zero skipped experts and zero SSD stalls**: keep hot experts in high-precision LRU cache and cold experts resident in 1-bit VQ RAM | "Build a hysteresis Hot-LRU high-precision cache backed by a RAM-resident compressed cold tier for single-box MoEs." |
+| **Attention Sinks & KV Eviction (StreamingLLM / SnapKV)** | Models dump huge attention mass onto the first few tokens regardless of meaning (Attention Sinks); pinning sinks + sliding/high-attention tokens enables infinite streaming | "Always pin the first 4 Attention Sink tokens before evicting cold KV blocks via SnapKV/H2O." |
+| **Disaggregated PD + RDMA KV Pool (Mooncake / NIXL)** | KV-centric serving: prefill nodes stream KV blocks zero-copy over RDMA to decode nodes or pooled DRAM/NVMe KV stores, isolating TTFT and ITL completely | "Adopt Mooncake/NIXL-style disaggregated PD with RDMA KV transfer and pooled KV caching." |
+| **Two-Batch Overlap (TBO) / Micro-Batch Ping-Pong** | Split a batch into micro-batches A & B: while A runs MoE All-to-All communication, B saturates GPU Attention/GEMM — hiding network latency completely | "Enable Two-Batch Overlap (micro-batch ping-pong) in multi-node MoE serving to hide All-to-All." |
+| **EPLB (Expert Parallel Load Balancing)** | Live MoE traffic is brutally skewed; dynamically replicate hottest experts across GPUs to flatten straggler tail latency | "Turn on dynamic Expert Parallel Load Balancing (EPLB) replicating hot experts from rolling traffic stats." |
+| **Zero-Overhead CPU Scheduler (Async Overlap)** | Prepare step $t+1$'s sampling and inputs asynchronously on CPU while GPU executes step $t$ — zero host-sync green bubbles | "Refactor the serving loop into a Zero-Overhead Async Scheduler — never block GPU waiting on Python `.item()`." |
+| **Constrained Decoding FSM (XGrammar / Jump-Forward)** | Compiles JSON Schema/Regex into microsecond bitmask FSMs and **Jump-Forwards** deterministic syntax tokens (`{"name": "`) at zero forward-pass cost | "Wire JSON/tool-call outputs to XGrammar FSM masking + Jump-Forward decoding." |
+| **Suffix Decoding / Prompt Lookup Decoding** | Zero-parameter speculative decoding: code edits and agents repeat context heavily — match context suffixes to speculate 5–10 tokens for free | "Enable Suffix / Prompt-Lookup speculative decoding on coding and RAG workloads for free speedups." |

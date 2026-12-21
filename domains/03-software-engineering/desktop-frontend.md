@@ -1,35 +1,40 @@
 # 03c · 桌面端前端 (Desktop Frontend: Electron / Tauri / Native)
 
-> 桌面应用不是「套了壳的网页」。懂下面这些词，AI 写出来的才像 Linear / Raycast / VS Code，而不是一个卡顿的浏览器标签页。
+> 基础词让你把桌面壳跑稳；高阶词让你的客户端像 Raycast、Zed、Arc、Linear 一样拥有"原生灵魂"。
+>
+> - **🟢 基础组**：进程通信、安全沙箱、桌面常规交互
+> - **🔥 高阶提升组**：亚帧延迟、零拷贝合成、模态键位树与工业级本地引擎
 
 ---
 
-## 一、进程架构与系统桥接 (Process Architecture & OS Integration)
+## 🟢 基础组（Foundation）
 
 | 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **Main vs Renderer Process** | 主进程 vs 渲染进程 | 桌面壳里管理原生能力/文件系统的主进程与跑 UI 的渲染进程分离 | 「把耗时文件扫描放到独立 Worker/Main Process，绝对不要阻塞 Renderer」 |
-| **IPC (Inter-Process Communication)** | 进程间通信 | 主进程与渲染进程之间安全传递消息/命令的通道 | 「用类型安全的 IPC Contract 定义前后端命令，禁止暴露裸 Node API」 |
-| **Context Isolation & Sandboxing** | 上下文隔离与沙箱 | 隔离网页脚本和底层系统权限，防止 XSS 直接变 RCE | 「开启 Context Isolation 和 Sandbox，只通过 `preload` 暴露最小白名单接口」 |
-| **FFI / Native Bridge** | 原生外部函数接口 | 调用 Rust / C++ / Swift / Win32 系统 API 获得原生能力与性能 | 「通过 Tauri Rust Command / N-API Native Bridge 调用系统级文件索引」 |
-| **System Tray / Menubar App** | 系统托盘 / 菜单栏常驻 | 关窗口不退出，常驻顶部菜单栏或右下角托盘随时唤起 | 「做一个支持全局快捷键唤起的 Menubar App，关闭窗口时最小化到托盘」 |
-| **Deep Linking / Custom URL Scheme** | 深度链接 / 自定义协议 | 通过 `myapp://open/...` 从浏览器或终端直接唤起桌面客户端并传参 | 「注册 Custom URL Scheme 实现 OAuth 回调自动拉回桌面端」 |
-| **Auto-Updater & Delta Update** | 自动更新与增量更新 | 后台静默下载差量包，下次重启无缝升级 | 「集成签名校验的 Auto-Updater，优先支持 Delta Update 减小升级包体积」 |
-| **Code Signing & Notarization** | 代码签名与公证 | macOS 公证 / Windows EV 签名，消除「未知开发者/拦截弹窗」 | 「补齐 GitHub Actions 的 macOS Code Signing & Notarization 打包流程」 |
+| **Main vs Renderer Process** | 主进程 vs 渲染进程 | 原生文件/系统权限进程与 UI 渲染进程彻底解耦 | 「耗时目录扫描放到独立 Worker/Main Process，绝不阻塞 Renderer」 |
+| **IPC & Context Isolation** | 进程间通信与上下文隔离 | 通过类型安全的白名单 `preload` 通信，防止 XSS 直接变本地 RCE | 「开启 Context Isolation 和 Sandbox，定义类型安全的 IPC Contract」 |
+| **FFI / Native Bridge** | 原生外部接口 | 桥接 Rust / C++ / Swift / Win32 API 获取原生性能与系统能力 | 「通过 Tauri Rust Command / N-API Native Bridge 调用系统级文件索引」 |
+| **Command Palette (`Cmd+K`)** | 命令面板 | 键盘党模糊搜索直达所有动作与页面 | 「内置模糊匹配 Command Palette，高频动作全支持纯键盘完成」 |
+| **Global Hotkey & System Tray** | 全局热键与托盘常驻 | 后台随时一键唤起，关窗口最小化到菜单栏不退出 | 「做 Menubar App，支持可自定义 Global Hotkey 与冲突检测」 |
+| **Frameless Window & Traffic Lights** | 无边框窗口与红绿灯 | 隐藏原生标题栏，优雅融合自绘顶栏与窗口按钮 | 「做 macOS Frameless Window，精确预留 Traffic Lights 区域和拖拽区」 |
+| **Multi-Window & Window State Persistence** | 多窗口同步与位置记忆 | 多浮窗实时一致，下次打开恢复上次尺寸位置并防外接屏拔出跑飞 | 「实现 Window State Persistence，并在显示器变动时自动钳制回可见区」 |
+| **Auto-Updater / Signing / Notarization** | 增量自动更新与签名公证 | 签名差量静默升级 + macOS 公证消除"未知开发者"拦截 | 「补齐签名校验的 Delta Auto-Updater 和 macOS Notarization CI 流程」 |
+| **Local-First & File Watcher** | 本地优先与文件监听 | 本地 SQLite 零延迟写入 + 监听磁盘变动（带 Debounce 与 `.gitignore` 过滤） | 「按 Local-First 设计本地 SQLite 引擎，目录监听做好 Debounce 防 CPU 飙升」 |
 
 ---
 
-## 二、桌面级交互与离线体验 (Desktop-Class UX & Local-First)
+## 🔥 高阶提升组（Mastery · 一词封神）
 
-| 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
+| 英文术语 | 中文 | 为什么惊艳（认知跃迁） | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **Command Palette (`Cmd+K`)** | 命令面板 | 键盘党无需鼠标即可直达所有功能、搜索与页面跳转 | 「内置一个模糊匹配的 Command Palette，所有操作都支持纯键盘完成」 |
-| **Global Hotkey / Keybinding Chord** | 全局快捷键 / 组合键 | 应用在后台也能响应的热键，以及类似 VS Code 的多段快捷键 | 「支持可自定义的 Global Hotkey，并做好与系统热键的冲突检测」 |
-| **Frameless Window & Traffic Lights** | 无边框窗口与红绿灯 | 隐藏原生丑陋标题栏，把窗口控制按钮优雅融入自绘顶栏 | 「做 macOS 风格的 Frameless Window，正确预留 Traffic Lights 区域和可拖拽 `-webkit-app-region: drag`」 |
-| **Multi-Window State Sync** | 多窗口状态同步 | 主窗口与独立浮窗/设置窗口之间实时同步状态 | 「用 BroadcastChannel / 主进程状态中心实现 Multi-Window State Sync」 |
-| **Window State Persistence** | 窗口位置尺寸记忆 | 下次打开记住用户上次的窗口大小、位置和所在显示器 | 「实现 Window State Persistence，并在外接显示器拔掉后自动钳制回可见屏幕」 |
-| **Local-First & CRDT** | 本地优先与无冲突复制数据类型 | 所有操作先写本地数据库零延迟生效，联网后自动无冲突同步 | 「按 Local-First 架构设计笔记应用：本地 SQLite 写入 + 后台增量同步」 |
-| **File System Watcher (`fsevents`/`inotify`)** | 文件系统监听 | 实时感知本地目录增删改，自动刷新索引 | 「监听工作区目录变更时加 Debounce 和 `.gitignore` 过滤，避免 CPU 飙升」 |
-| **Native Menu Bar & Context Menu** | 原生菜单栏与右键菜单 | 遵守 macOS / Windows 各自习惯的原生菜单体验 | 「按平台差异配置 Native Menu Bar，别把 Windows 风格的菜单硬搬到 macOS」 |
-| **HiDPI / Retina Scaling** | 高分屏适配 | Canvas、图标和窗口截图按 `devicePixelRatio` 精确缩放防发糊 | 「Canvas 渲染按 `devicePixelRatio` 做 HiDPI 适配，避免 Retina 屏模糊」 |
-| **Drag-and-Drop File Proxy** | 原生文件拖拽 | 从 Finder/资源管理器拖入文件，或把应用内条目直接拖出到桌面 | 「支持拖拽本地文件夹直接导入，并展示明确的拖拽落点高亮」 |
+| **Vibrancy / Mica / Acrylic Backdrop** | 系统级原生毛玻璃材质 | 别用 CSS 假模糊糊弄——调用 macOS `NSVisualEffectView` Vibrancy / Windows 11 Mica 与桌面壁纸实时光学融合 | 「侧边栏和命令面板接入原生 macOS Vibrancy / Windows Mica 材质，并随窗口失焦自动退灰」 |
+| **Zero-Copy Texture Compositing (`IOSurface` / `DXGI`)** | 零拷贝 GPU 纹理合成 | 视频预览、3D 视口或本地屏幕流直接跨进程共享 GPU 显存句柄，彻底省掉每帧 CPU 拷贝 | 「实时画面预览走 macOS `IOSurface` / Windows `DXGI Shared Texture` 零拷贝合成」 |
+| **Sub-Frame Input Latency** | 亚帧输入延迟 | 编辑器（如 Zed）敲击键盘到像素点亮压到 <10ms：绕过 DOM 重排直绘 GPU 文本图集（Glyph Atlas） | 「审视敲字到上屏全链路耗时，把高频输入路径控制在单帧以内（Sub-Frame Latency）」 |
+| **Keymap Trie & Modal Editing** | 键位前缀树与模态编辑 | 像 VS Code / Vim 一样支持上下文感知的多段组合键（`Cmd+K Cmd+S`），并精准解决键位前缀冲突 | 「用上下文感知的 Keymap Trie 管理快捷键，支持多段 Key Chord 和用户自定义覆盖」 |
+| **Transactional Undo/Redo Stack (Command / Persistent Tree)** | 事务级撤销重做栈 | 连续打字自动合并成一次撤销（Coalescing），复杂多文件重构可一步原子回滚，多分支撤销不丢历史 | 「实现支持操作合并（Coalescing）和分组事务的 Command Pattern Undo/Redo 栈」 |
+| **Native Accessibility Tree (`AXUIElement` / UIA)** | 系统无障碍树集成 | 不仅服务读屏软件，更是桌面 Copilot、Raycast、屏幕 Agent 精准读懂和操控窗口的官方高速公路 | 「确保自绘 Canvas/Webview 控件正确暴露原生 Accessibility Tree 语义角色与坐标」 |
+| **Native File Coordination (`NSFileCoordinator`)** | 系统级文件协调器 | 当用户同时用 VS Code、iCloud Drive 和你的 App 改同一个文件时，优雅处理原子替换与云端按需下载，绝不损坏数据 | 「读写用户本地工作区文件接入 `NSFileCoordinator` / 原子临时文件替换，防多应用并发写坏」 |
+| **Embedded Full-Text Search (SQLite FTS5 / Tantivy)** | 嵌入式毫秒全文检索 | 在本地百万条笔记/代码里实现 <5ms 带高亮、中文分词和模糊容错的即时搜索，零网络依赖 | 「本地搜索用 SQLite FTS5 + BM25 排序（或 Rust Tantivy），做到 10 万文档 5ms 内出结果」 |
+| **Crashpad Minidump & Automatic Symbolication** | 崩溃转储与自动符号化 | 原生桌面客户端在用户电脑闪退不会报 Sentry JS 错——必须靠 Minidump + dSYM/PDB 自动还原 C++/Rust 调用栈 | 「集成 Crashpad 捕获原生进程崩溃 Minidump，并在 CI 上传 dSYM/PDB 自动符号化」 |
+| **Memory-Mapped Workspace Snapshot (`mmap`)** | 内存映射冷启动加速 | 打开 2GB 项目/索引文件不逐行解析，直接 `mmap` 进虚拟地址空间实现 50ms 瞬时冷启动 | 「把大型索引与缓存改造成零拷贝二进制格式（FlatBuffers/rkyv）+ `mmap` 实现秒开」 |
+| **Hardened Runtime & Entitlements Minimization** | 加固运行时与最小权限声明 | macOS 公证强制门槛：只申请精确需要的最小系统权限（摄像头/辅助功能/网络），否则审核与安全双挂 | 「精简 macOS `entitlements.plist` 到最小集，开启 Hardened Runtime 并正确处理 JIT/动态库签名」 |

@@ -1,54 +1,47 @@
 # 06 · Classical Algorithms & Data Structures
 
-> Asking an LLM to "optimize this" gets cosmetic tweaks. Naming the right data structure or paradigm collapses $O(N^2)$ straight to $O(N \log N)$ or $O(1)$.
+> Foundation words collapse brute-force $O(N^2)$ to $O(N \log N)$. Mastery words unlock SIMD probing, branchless loops, adaptive radix trees, and succinct bitvectors pushing single-core silicon to the metal.
+>
+> - **🟢 Foundation Tier**: Core algorithmic paradigms and workhorse data structures
+> - **🔥 Mastery Tier**: Modern CPU-friendly layouts, next-gen filters, vector disk indexes & CRDTs
 
 ---
 
-## 1. Complexity & Algorithmic Paradigms
+## 🟢 Foundation Tier
 
 | Term | Plain-English Meaning | How to Use in Vibe Coding |
 |---|---|---|
-| **Time-Space Tradeoff** | Spending bounded extra memory/precomputation for orders-of-magnitude faster queries | "We have a 50MB RAM budget — pre-index this lookup to drop query time to O(1)." |
-| **Amortized Complexity** | Rare expensive resizes averaged across operations stay $O(1)$ | "Verify amortized O(1) cost and check whether worst-case resize spikes violate our latency SLO." |
-| **Cache Locality (SoA vs AoS)** | Contiguous memory layouts maximizing CPU L1/L2 cache hits — often beats big-O alone | "Refactor this hot loop from AoS to Structure of Arrays (SoA) for CPU cache locality." |
-| **Dynamic Programming & Memoization** | Caching overlapping subproblems instead of recomputing exponentially | "Replace recursive backtracking with bottom-up DP and rolling-array space optimization." |
-| **Sliding Window & Two Pointers** | Maintaining range invariants in a single linear pass ($O(N^2) \to O(N)$) | "Replace nested subarray loops with a single-pass sliding window." |
-| **Binary Search on Answer** | When feasibility is monotonic, binary-search the answer space directly | "Minimize the maximum load using binary search on the answer + greedy feasibility check." |
-| **Monotonic Stack / Monotonic Queue** | $O(N)$ tools for "next greater element" and sliding-window min/max | "Compute rolling window extrema in $O(N)$ using a monotonic deque." |
-| **Branch and Bound / Pruning** | Tight upper/lower bounds that prune 99% of dead search subtrees early | "Add admissible bounds and move ordering to prune the combinatorial search tree." |
-| **External Sort / K-Way Merge** | Sorting datasets larger than RAM via sorted disk runs + min-heap merge | "Sort this 100GB log file using external sort + K-way merge instead of loading into RAM." |
+| **Time-Space Tradeoff & Amortized O(1)** | Spend bounded extra RAM for orders-of-magnitude faster lookups while watching resize spikes | "We have a 50MB RAM budget — pre-index this lookup to O(1) and check worst-case resize spikes." |
+| **Dynamic Programming & Memoization** | Cache overlapping subproblems and compress space with rolling arrays | "Eliminate exponential recursion with bottom-up DP and rolling-array space optimization." |
+| **Sliding Window & Two Pointers** | Maintain range invariants in a single linear pass ($O(N^2) \to O(N)$) | "Replace nested subarray loops with a single-pass sliding window." |
+| **Binary Search on Answer** | When feasibility is monotonic, binary-search the answer value directly | "Minimize max load using binary search on the answer + greedy feasibility check." |
+| **Monotonic Stack / Queue** | $O(N)$ tools for next-greater-element and sliding-window extrema | "Compute rolling min/max over K-line windows in strict $O(N)$ with a monotonic deque." |
+| **Trie / Radix Tree** | Compressed prefix tree for HTTP routing, autocomplete, and prefix lookup | "Use a Radix Tree for URL routing and prefix autocomplete." |
+| **Bloom Filter / HyperLogLog / Count-Min Sketch** | Probabilistic trio: block missing-key DB hits, count 100M UVs in 12KB, catch streaming heavy hitters | "Guard DB misses with a Bloom Filter, count UVs in HLL, track hot keys with Count-Min Sketch." |
+| **Union-Find / Segment Tree / Fenwick Tree** | Dynamic connectivity + $O(\log N)$ point updates and dynamic range queries | "Cluster linked accounts with Union-Find; serve dynamic range sums with a Fenwick Tree." |
+| **Skip List / Ring Buffer / Piece Table** | Concurrent leaderboards, zero-alloc streaming queues, and million-line text buffers | "Use a Ring Buffer for telemetry queues and a Piece Table for the large text editor." |
+| **Roaring Bitmap & HNSW** | 100x faster industrial bitset intersections + millisecond vector ANN retrieval | "Use Roaring Bitmaps for inverted-index filtering and HNSW for million-vector search." |
+| **Topological Sort / A* / Aho-Corasick / Myers Diff** | DAG ordering, heuristic routing, 10k-keyword single-pass match, and minimal text diffs | "Replace 10,000 regex scans with one $O(N)$ Aho-Corasick automaton." |
+| **Consistent Hashing & Reservoir Sampling** | Minimal key migration on shard resize + unbiased $O(1)$-memory streaming sampling | "Partition the cache with Consistent Hashing + virtual nodes." |
 
 ---
 
-## 2. High-Leverage Data Structures
+## 🔥 Mastery Tier (Principal-Level Unlocks)
 
-| Term | Plain-English Meaning | How to Use in Vibe Coding |
+| Term | Why It's Jaw-Dropping | How to Use in Vibe Coding |
 |---|---|---|
-| **Trie / Radix Tree (Patricia Trie)** | Compressed prefix tree powering routers, autocomplete, and KV prefix lookup | "Use a Radix Tree for HTTP routing and prefix autocomplete." |
-| **Bloom Filter / Cuckoo Filter** | Tiny probabilistic set guaranteeing zero false negatives to block useless disk/DB hits | "Put a Bloom Filter in front of disk lookups to filter out non-existent keys." |
-| **HyperLogLog (HLL)** | Estimates hundreds of millions of unique counts in ~12 KB of RAM (<1% error) | "Replace the giant UV `HashSet` with HyperLogLog." |
-| **Count-Min Sketch** | Fixed-memory streaming heavy-hitter frequency estimator | "Track sudden hot keys in real time with a Count-Min Sketch." |
-| **Segment Tree / Fenwick Tree (BIT)** | $O(\log N)$ point updates plus dynamic range aggregations | "Switch repeated prefix-sum recomputations to a Fenwick Tree." |
-| **Disjoint Set Union (Union-Find)** | Near-$O(1)$ dynamic connectivity, clustering, and cycle detection | "Use Union-Find with path compression and union by rank for account graph clustering." |
-| **Skip List** | Simple, concurrency-friendly ordered map/leaderboard structure (Redis ZSet backbone) | "Use a Skip List for concurrent ordered range queries and leaderboards." |
-| **LRU / LFU / S3-FIFO / W-TinyLFU** | Cache eviction policies balancing recency, frequency, and scan resistance | "Replace naive LRU with S3-FIFO or W-TinyLFU so bulk scans don't evict hot keys." |
-| **Ring Buffer (Circular Buffer)** | Fixed-memory, zero-allocation FIFO ideal for telemetry, audio, and lock-free pipelines | "Use a lock-free Ring Buffer for high-frequency audio/log ingestion." |
-| **Rope / Piece Table** | $O(\log N)$ mid-document edits on million-line text files | "Back the text editor with a Piece Table or Rope instead of flat string reallocation." |
-| **Roaring Bitmap** | Ultra-compact industrial bitsets with blazing-fast AND/OR/XOR set intersections | "Accelerate inverted-index tag filtering 100x with Roaring Bitmaps." |
-| **HNSW / IVF-PQ** | Approximate Nearest Neighbor (ANN) graph & quantization indexes for high-D vectors | "Replace brute-force cosine scans with an HNSW index (or IVF-PQ when RAM-constrained)." |
-
----
-
-## 3. Graphs, Strings & Randomized Algorithms
-
-| Term | Plain-English Meaning | How to Use in Vibe Coding |
-|---|---|---|
-| **Topological Sort** | Valid dependency execution order on a DAG + exact cycle reporting | "Order build tasks with Topological Sort and print the exact cycle path if invalid." |
-| **Dijkstra / A* / Bidirectional Search** | Weighted shortest path and admissible-heuristic pathfinding | "Use A* with an admissible heuristic for map routing." |
-| **Tarjan SCC** | Linear-time detection of strongly connected components (circular module dependencies) | "Find all circular package dependencies in one pass using Tarjan's SCC algorithm." |
-| **Max Flow / Min Cut** | General optimization backbone for capacitated matching and allocation | "Formulate this capacitated worker-task assignment as a Max Flow problem." |
-| **Aho-Corasick** | Match 10,000 keywords simultaneously in a single $O(N)$ pass | "Replace 10,000 regex scans with a single Aho-Corasick automaton." |
-| **Myers Diff Algorithm** | Git's minimal edit-script text diffing algorithm | "Use Myers Diff to produce minimal human-readable document hunks." |
-| **Consistent Hashing (with Virtual Nodes)** | Adding/removing shards moves only $1/N$ of keys instead of invalidating everything | "Partition the distributed cache with Consistent Hashing + virtual nodes." |
-| **Reservoir Sampling** | Uniformly sample $K$ items from an unbounded stream in $O(1)$ memory | "Use Reservoir Sampling to capture an unbiased sample of infinite production logs." |
-| **Monte Carlo Tree Search (MCTS)** | UCB1-guided tree search balancing exploration and exploitation in huge state spaces | "Solve this planning/game tree using MCTS with UCB1 exploration." |
+| **SwissTable / Robin Hood Hashing** | Why Google Abseil and Rust `HashMap` crush classic chained tables: 16-byte metadata tags probed **16 slots at once in a single SSE2/NEON SIMD instruction** | "Replace pointer-heavy chained hash maps on hot paths with open-addressed SwissTable SIMD probing." |
+| **SIMD Vectorization (AVX-512 / NEON / SWAR)** | SWAR (SIMD Within A Register) scans 8 bytes in parallel using pure bitwise ops — the secret behind `simdjson` parsing gigabytes/sec | "Rewrite byte scanning, escaping, and bitmap filtering using SWAR / NEON / AVX2 vectorization." |
+| **Branchless Programming** | One CPU branch misprediction costs 15–20 cycles! Turning unpredictable hot `if`s into `cmov`/bitmasks speeds up random binary search and filtering 3x | "Make unpredictable hot comparisons branchless (`cmov`/masks) to eliminate branch-misprediction stalls." |
+| **Cache-Oblivious / Eytzinger Layout** | BFS-ordered array layout (`Eytzinger`) or recursive van Emde Boas layout maximizes cache hits across **every memory tier automatically** without tuning constants | "Lay out static sorted lookup arrays in Eytzinger order with prefetching to supercharge binary search." |
+| **ART (Adaptive Radix Tree)** | Backbone of ultra-fast in-memory DBs (DuckDB / HyPer): dynamically morphs nodes between 4/16/48/256 slots — 5x faster and leaner than red-black trees | "Use an Adaptive Radix Tree (ART) with path compression instead of a red-black tree for ordered in-memory indexes." |
+| **Xor Filter / Ribbon Filter** | **Strictly outperforms Bloom Filters** for static sets: 30% smaller at the same false-positive rate with exactly 3 cache lookups per query | "Use Ribbon Filters or Xor Filters on immutable SSTables instead of classic Bloom Filters." |
+| **S3-FIFO & W-TinyLFU** | SOSP breakthrough: a dead-simple 3-queue FIFO (`S3-FIFO`) beats complex LRU variants across most real workloads with zero global-lock contention | "Drop lock-heavy LRU in concurrent caches and switch to S3-FIFO or W-TinyLFU." |
+| **Succinct Data Structures & Rank/Select Bitvectors** | Approaches the information-theoretic space lower bound while still answering `rank(i)` (count of 1s before `i`) in $O(1)$ time | "Compress static trees or sparse bit indexes with LOUDS + Rank/Select bitvectors to cut RAM 90%." |
+| **Elias-Fano Encoding** | Compresses monotonic integer sequences (inverted index DocIDs, timestamps) by ~70% while still supporting $O(1)$ random access and fast skip-ahead | "Encode sorted DocID posting lists with Elias-Fano for compact storage + fast jump search." |
+| **B-Epsilon Tree ($B^\varepsilon$-Tree)** | Hybrid miracle combining B+Tree point-read speed with LSM-level random-write throughput via internal-node message buffers | "When workloads need both high random write rate and low read amp, borrow $B^\varepsilon$-Tree buffered flushing." |
+| **DiskANN (Vamana Graph) & RaBitQ** | Billions of vectors on SSD with millisecond high recall; RaBitQ provides tight theoretical error bounds for ultra-low-bit vector quantization | "When billion-scale embeddings exceed RAM, deploy DiskANN (Vamana) + RaBitQ quantization." |
+| **CRDT (RGA / YATA / Fugue)** | The exact sequence CRDTs inside Figma, Yjs, and Automerge that prevent concurrent text edits from ever interleaving gibberish | "Back real-time collaborative rich text with Fugue or YATA sequence CRDTs to eliminate interleaving." |
+| **Persistent Data Structures (HAMT / Path Copying)** | Edits copy only $\log_{32} N$ nodes sharing 99% of memory — giving $O(1)$ immutable snapshots, undo time-travel, and lock-free reads for free | "Store immutable state trees in a HAMT for zero-copy snapshots and lock-free concurrent readers." |
+| **Suffix Automaton (SAM) & Rolling Hash** | Linear $O(N)$ time & space encoding *every* substring of a text — destroys complex substring counting and longest-common-substring tasks | "Use a Suffix Automaton or Rabin-Karp rolling hash for linear-time substring mining." |
+| **Heavy-Light Decomposition (HLD)** | Decomposes any tree path into $O(\log N)$ contiguous array slices so standard segment trees handle dynamic path aggregates effortlessly | "Use Heavy-Light Decomposition for dynamic path queries across hierarchical permission/org trees." |

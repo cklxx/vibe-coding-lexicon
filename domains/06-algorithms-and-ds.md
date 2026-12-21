@@ -1,54 +1,47 @@
 # 06 · 经典算法与数据结构 (Algorithms & Data Structures)
 
-> 让 AI「优化一下性能」它只会改两行语法；说出正确的数据结构或算法范式，它直接帮你把 $O(N^2)$ 降维成 $O(N \log N)$ 甚至 $O(1)$。
+> 基础词把暴力 $O(N^2)$ 压成 $O(N \log N)$；高阶词直接解锁 SIMD 向量化探测、无分支编程、自适应基数树和简洁位向量，把单核吞吐拉到硬件极限。
+>
+> - **🟢 基础组**：算法选型与经典工程数据结构
+> - **🔥 高阶提升组**：现代 CPU 亲和结构、概率过滤新一代与无分支极速算法
 
 ---
 
-## 一、复杂度思维与核心策略 (Complexity & Algorithmic Paradigms)
+## 🟢 基础组（Foundation）
 
 | 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **Time-Space Tradeoff** | 时空权衡 | 用可控的内存预计算/缓存换取数量级的时间加速 | 「这里允许占用 50MB 内存，做 Time-Space Tradeoff 预建索引把查询压到 O(1)」 |
-| **Amortized Complexity** | 均摊复杂度 | 偶尔触发扩容或重排，但平摊到每次操作仍是 O(1) | 「说明动态数组和双栈队列的 Amortized O(1) 复杂度，并评估最坏单次尖刺」 |
-| **Cache Locality (SoA vs AoS)** | 缓存局部性（数组结构体 vs 结构体数组） | 连续内存布局让 CPU L1/L2 缓存命中率暴涨，往往比换算法更快 | 「热点遍历循环把 AoS 改成 SoA（Structure of Arrays），拉满 CPU Cache Locality」 |
-| **Dynamic Programming & Memoization** | 动态规划与记忆化 | 把重叠子问题拆解缓存，避免指数级重复计算 | 「这段递归存在大量重叠子问题，改成自底向上 DP 并做滚动数组空间压缩」 |
-| **Sliding Window & Two Pointers** | 滑动窗口与双指针 | 在线性扫描中动态维护区间条件，把 $O(N^2)$ 压成 $O(N)$ | 「统计连续子区间最值不要嵌套循环，用 Sliding Window 一次扫完」 |
-| **Binary Search on Answer** | 二分答案 | 当可行性满足单调性时，直接在答案值域上二分求最优解 | 「最小化最大负载问题满足单调性，直接用 Binary Search on Answer + 贪心校验」 |
-| **Monotonic Stack / Monotonic Queue** | 单调栈 / 单调队列 | $O(N)$ 解决"下一个更大元素"和"滑动窗口最值"的神器 | 「用 Monotonic Queue 计算 K 线滚动窗口最大/最小值，保证 O(N)」 |
-| **Branch and Bound / Pruning** | 分支定界与剪枝 | 搜索时提前估算上下界，直接砍掉不可能更优的整棵子树 | 「给组合搜索加上强剪枝和启发式排序，减少 99% 无效状态展开」 |
-| **External Sort / K-Way Merge** | 外部排序与 K 路归并 | 排序远超内存大小的超大文件（分块落盘 + 最小堆归并） | 「100GB 日志按时间戳排序别全读进内存，用 External Sort + K-Way Merge」 |
+| **Time-Space Tradeoff & Amortized O(1)** | 时空权衡与均摊复杂度 | 用可控内存换数量级提速，同时关注扩容尖刺 | 「允许占 50MB 内存，做 Time-Space Tradeoff 把查询压到 O(1)」 |
+| **Dynamic Programming & Memoization** | 动态规划与记忆化 | 缓存重叠子问题并做滚动数组压缩 | 「消除递归重叠计算，改成自底向上 DP + 滚动数组」 |
+| **Sliding Window & Two Pointers** | 滑动窗口与双指针 | 单遍线性扫描把 $O(N^2)$ 压成 $O(N)$ | 「连续区间统计不要嵌套循环，用 Sliding Window 一次扫完」 |
+| **Binary Search on Answer** | 二分答案 | 可行性满足单调性时直接在答案值域二分 | 「最小化最大负载直接用 Binary Search on Answer + 贪心校验」 |
+| **Monotonic Stack / Queue** | 单调栈 / 单调队列 | $O(N)$ 求"下一个更大元素"和滑动窗口最值 | 「K 线滚动最值用 Monotonic Queue 保证严格 O(N)」 |
+| **Trie / Radix Tree** | 字典树 / 压缩前缀树 | 路由匹配、前缀搜索与自动补全核心 | 「HTTP 路由表和补全引擎用 Radix Tree」 |
+| **Bloom Filter / HyperLogLog / Count-Min Sketch** | 概率数据结构三剑客 | 极小内存挡穿透、估亿级 UV、实时抓热点 Key | 「防穿透加 Bloom Filter，UV 用 HyperLogLog，热键追踪用 Count-Min Sketch」 |
+| **Union-Find / Segment Tree / Fenwick Tree** | 并查集 / 线段树 / 树状数组 | 动态连通性与 $O(\log N)$ 动态区间更新查询 | 「关联聚类用 Union-Find，动态前缀和查询用 Fenwick Tree」 |
+| **Skip List / Ring Buffer / Piece Table** | 跳表 / 环形缓冲 / 片段表 | 并发排行榜、零分配流队列与百万行编辑器底座 | 「日志队列用 Ring Buffer，大文本编辑器用 Piece Table 替代字符串拼接」 |
+| **Roaring Bitmap & HNSW** | 咆哮位图与向量图索引 | 工业级集合交并差 100x 提速 + 高维向量毫秒 ANN 检索 | 「标签组合过滤上 Roaring Bitmap，百万向量召回建 HNSW」 |
+| **Topological Sort / A* / Aho-Corasick / Myers Diff** | 拓扑排序 / 启发寻路 / AC 自动机 / 最小差分 | 依赖排环、最短路、万词单遍匹配与 Git 级 Diff | 「一万个关键词匹配别跑万次正则，建 Aho-Corasick 自动机 $O(N)$ 扫完」 |
+| **Consistent Hashing & Reservoir Sampling** | 一致性哈希与蓄水池抽样 | 节点扩缩容最小迁移 + 无限流无偏等概率采样 | 「分布式缓存分片用带 Virtual Nodes 的 Consistent Hashing」 |
 
 ---
 
-## 二、高阶与工程高频数据结构 (Data Structures)
+## 🔥 高阶提升组（Mastery · 一词封神）
 
-| 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
+| 英文术语 | 中文 | 为什么惊艳（认知跃迁） | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **Trie / Radix Tree (Patricia Trie)** | 字典树 / 压缩前缀树 | 前缀匹配、路由表、自动补全与 KV 索引的核心结构 | 「HTTP 路由匹配和自动补全用 Radix Tree，兼顾前缀速度和内存占用」 |
-| **Bloom Filter / Cuckoo Filter** | 布隆过滤器 / 布谷鸟过滤器 | 极小内存快速判断"一定不存在"（零假阴性），挡掉无效穿透查询 | 「读磁盘/数据库前加一层 Bloom Filter 过滤不存在的 key」 |
-| **HyperLogLog (HLL)** | 基数估计算法 | 仅用十几 KB 内存即可估算上亿级 UV 去重数（误差 < 1%） | 「海量日志统计独立访客 UV 别用 HashSet，换成 HyperLogLog」 |
-| **Count-Min Sketch** | 计数最小草图 | 极小空间统计流式数据中的高频热键（Heavy Hitters） | 「实时识别突发热点 Key 用 Count-Min Sketch，内存占用恒定」 |
-| **Segment Tree / Fenwick Tree (BIT)** | 线段树 / 树状数组 | $O(\log N)$ 支持动态单点/区间更新与区间聚合查询 | 「频繁更新且需要动态查区间和，用 Fenwick Tree 替代每次重算前缀和」 |
-| **Disjoint Set Union (Union-Find)** | 并查集 | 近乎 $O(1)$ 处理动态连通性、聚类合并与判环 | 「账户关联图谱和岛屿连通性用带路径压缩 + 按秩合并的 Union-Find」 |
-| **Skip List** | 跳表 | 实现简单、并发友好、性能媲美红黑树的有序结构（Redis ZSet 底座） | 「排行榜和内存有序索引优先用 Skip List，范围查询和并发锁都好写」 |
-| **LRU / LFU / S3-FIFO / W-TinyLFU** | 缓存淘汰策略 | 按最近使用、频率或抗扫描污染策略决定驱逐谁 | 「常规 LRU 容易被一次全表扫描污染，换成 S3-FIFO 或 W-TinyLFU」 |
-| **Ring Buffer (Circular Buffer)** | 环形缓冲区 | 固定内存、零分配、极适合生产-消费队列与无锁音频/日志流 | 「高频日志和流式采样的内部队列用 Lock-Free Ring Buffer」 |
-| **Rope / Piece Table** | 绳索 / 片段表 | 文本编辑器在百万行文档中间 $O(\log N)$ 插入删除字符的底座 | 「大文本编辑器别用普通字符串拼接，用 Piece Table 或 Rope 管理缓冲区」 |
-| **Roaring Bitmap** | 咆哮位图 | 极高压缩比且支持超快交并差集合运算的工业级位图（人群圈选/倒排索引） | 「标签组合过滤和倒排索引交集用 Roaring Bitmap 提速 100 倍」 |
-| **HNSW / IVF-PQ** | 向量近似最近邻索引 (ANN) | 高维 Embedding 毫秒级相似度检索的主流算法 | 「百万级向量检索别暴力扫余弦，建 HNSW 索引或 IVF-PQ 省内存」 |
-
----
-
-## 三、图论、字符串与随机化算法 (Graphs, Strings & Randomized)
-
-| 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
-|---|---|---|---|
-| **Topological Sort** | 拓扑排序 | 确定有向无环图（DAG）的合法依赖执行顺序并检测循环依赖 | 「构建任务调度和包依赖解析用 Topological Sort，遇到环立刻报出完整环路径」 |
-| **Dijkstra / A* / Bidirectional Search** | 最短路与启发式搜索 | 带权最短路、带可采纳启发式估价的寻路与双向加速 | 「地图寻路用 A* + 曼哈顿/欧氏启发函数，确保启发函数 Admissible」 |
-| **Tarjan SCC** | 强连通分量 | 线性时间找出有向图中所有互相可达的循环子图 | 「检测代码模块循环引用用 Tarjan SCC 一次性归组」 |
-| **Max Flow / Min Cut** | 最大流 / 最小割 | 解决网络带宽分配、任务二分匹配与图像分割的通用建模工具 | 「把带容量限制的资源匹配建模成 Max Flow 问题」 |
-| **Aho-Corasick** | AC 自动机 | 一次线性扫描同时匹配成千上万个关键词（敏感词过滤/日志告警） | 「一万条敏感词匹配别写一万次正则，建 Aho-Corasick 自动机 $O(N)$ 扫完」 |
-| **Myers Diff Algorithm** | Myers 差分算法 | Git 底层使用的最小编辑路径文本对比算法 | 「实现文档版本对比时采用 Myers Diff，输出清晰的最小变更 hunk」 |
-| **Consistent Hashing (with Virtual Nodes)** | 一致性哈希（带虚拟节点） | 节点扩缩容时只迁移 $1/N$ 数据，防止缓存雪崩 | 「分布式缓存分片用带 Virtual Nodes 的 Consistent Hashing 保证负载均衡」 |
-| **Reservoir Sampling** | 蓄水池抽样 | 面对未知长度的数据流，单遍 $O(1)$ 内存等概率随机抽取 K 个样本 | 「对无限流日志做无偏采样，用 Reservoir Sampling」 |
-| **Monte Carlo Tree Search (MCTS)** | 蒙特卡洛树搜索 | 通过选择-扩展-模拟-回传平衡探索与利用（UCB1），解决巨大状态空间博弈 | 「棋类与规划 AI 用带 UCB1 探索项的 MCTS 搜索最优动作」 |
+| **SwissTable / Robin Hood Hashing** | 瑞士哈希表（SIMD 元数据探测） | Google Abseil / Rust `HashMap` 吊打传统链地址哈希的真正秘密：用 16 字节控制位 + SSE2/NEON 指令**一条 CPU 指令同时比对 16 个槽位** | 「热点内存表别用指针满天飞的链式哈希，改用开放寻址 SwissTable（控制字节 SIMD 探测）」 |
+| **SIMD Vectorization (AVX-512 / NEON / SWAR)** | 单指令多数据与寄存器内并行 | SWAR（SIMD Within A Register）甚至不需要专用向量指令集，用位运算一次并行扫描 8 个字节（`simdjson` 每秒解析 GB 级 JSON 的秘密） | 「把字节扫描、字符转义和位图过滤改写成 SWAR / NEON / AVX2 向量化实现」 |
+| **Branchless Programming** | 无分支编程 | 现代 CPU 一次分支预测失败浪费 15–20 个时钟周期！把高频随机判断的 `if` 改成条件移动（`cmov`）/ 位掩码，随机数据排序与二分查找直接快 3 倍 | 「热点二分查找和过滤循环里的不可预测 `if` 改造成 Branchless 写法，消灭分支预测惩罚」 |
+| **Cache-Oblivious Algorithms (van Emde Boas Layout)** | 缓存无关算法 | 无需硬编码 L1/L2/L3 缓存行大小，按递归分治布局天然在**每一级存储层次**同时达到渐近最优缓存命中 | 「静态有序大数组搜索尝试 Eytzinger Layout（BFS 布局）或 Cache-Oblivious 布局，大幅提速二分查找」 |
+| **ART (Adaptive Radix Tree)** | 自适应基数树 | DuckDB / HyPer 等现代极速内存数据库的核心索引：按子节点稀疏度动态切换 4/16/48/256 四种节点尺寸，比红黑树快 5 倍且省内存 | 「高并发内存键索引别用红黑树，采用 Adaptive Radix Tree (ART) + 路径压缩」 |
+| **Xor Filter / Ribbon Filter** | 异或过滤器 / 丝带过滤器 | **全面碾压经典 Bloom Filter 的新一代静态过滤器**：同样假阳性率下体积比 Bloom 小 30%，且每次查询只需固定 3 次内存访问 | 「RocksDB SSTable 或静态只读集合用 Ribbon Filter / Xor Filter 替代传统 Bloom Filter」 |
+| **S3-FIFO & W-TinyLFU** | 现代抗扫描缓存淘汰算法 | SOSP 顶会震撼发现：简单的三队列 FIFO（S3-FIFO）在绝大多数真实负载下竟然全面击败复杂 LRU 家族，且零锁竞争并发极高 | 「高并发缓存淘汰抛弃传统带全局锁的 LRU，改用 S3-FIFO 或 W-TinyLFU」 |
+| **Succinct Data Structures & Rank/Select Bitvectors** | 简洁数据结构与 Rank/Select 位向量 | 空间占用逼近信息论下界，却依然支持 $O(1)$ 查"前 $i$ 位有几个 1"——现代搜索引擎、基因索引与压缩列存基石 | 「压缩稀疏矩阵索引或静态树结构用 LOUDS + Rank/Select Bitvector，内存压掉 90%」 |
+| **Elias-Fano Encoding** | 埃利亚斯-法诺编码 | 压缩单调递增整数序列（倒排索引 DocID、时间戳）的神级编码：省下 70% 空间的同时支持 $O(1)$ 随机访问与跳跃查找 | 「倒排列表和有序 ID 集合用 Elias-Fano 编码压缩并支持原地二分跳跃」 |
+| **B-Epsilon Tree ($B^\varepsilon$-Tree)** | 带消息缓冲的 B 树 | 兼顾 B+Tree 极快点查与 LSM-Tree 极高随机写吞吐的混合神树（在内部节点挂写缓冲区批量下推） | 「需要高随机写吞吐又不愿承受 LSM 读放大时，参考 $B^\varepsilon$-Tree 缓冲下推思想」 |
+| **DiskANN (Vamana Graph) & RaBitQ** | 磁盘级亿级向量检索与随机旋转量化 | 让 10 亿向量无需全放昂贵内存，用 SSD + 压缩图索引实现毫秒高召回；RaBitQ 给极低比特向量量化提供严格误差界 | 「十亿级向量内存放不下时，采用 DiskANN (Vamana) + RaBitQ 量化压缩内存驻留索引」 |
+| **CRDT (RGA / YATA / Fugue)** | 协作文本无冲突数据结构 | Figma、Yjs、Automerge 多人同时疯狂编辑绝不乱序交错（Interleaving）的底层核心算法 | 「实现多人实时富文本协同编辑，直接采用 Fugue / YATA 序列 CRDT 彻底消灭并发乱序交错」 |
+| **Persistent Data Structures (HAMT / Path Copying)** | 持久化不可变数据结构 | 每次修改只拷贝路径上的 $\log_{32} N$ 个节点共享其余 99% 内存，瞬间免费获得 $O(1)$ 快照、历史回溯和零锁并发读 | 「用 HAMT（Hash Array Mapped Trie）实现状态快照，支持零拷贝时间旅行与并发读」 |
+| **Suffix Automaton (SAM) & Rolling Hash** | 后缀自动机与滚动哈希 | $O(N)$ 空间与时间囊括一个字符串的全部子串信息，秒杀任意复杂子串统计与最长公共子串问题 | 「海量文本重复子串挖掘和去重用 Suffix Automaton 或 Rabin-Karp Rolling Hash」 |
+| **Heavy-Light Decomposition (HLD)** | 树链剖分 | 把任意一棵树的路径修改/查询拆解成 $O(\log N)$ 段连续数组区间，直接套线段树通杀树上动态查询 | 「动态组织架构/权限树上的路径聚合查询，用 Heavy-Light Decomposition 降维到连续区间」 |

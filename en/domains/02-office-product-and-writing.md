@@ -1,58 +1,50 @@
 # 02 · Office, Analytics, Product, UX & Writing
 
-> Vibe Coding isn't just for code. Naming exact product, analytics, UX, and communication concepts kills "AI slop" immediately.
+> Vibe Coding applies equally to memos, spreadsheets, and interfaces. Foundation words keep things tidy; Mastery words unlock cognitive psychology, optical design secrets, and executive decision frameworks.
+>
+> - **🟢 Foundation Tier**: Core communication, analytics, and UI clarity
+> - **🔥 Mastery Tier**: Optical design craft, behavioral laws, and high-cognition decision models (includes 🥔 `@poteto` canon)
 
 ---
 
-## 1. Writing & Executive Communication
+## 🟢 Foundation Tier
 
 | Term | Plain-English Meaning | How to Use in Vibe Coding |
 |---|---|---|
-| **BLUF (Bottom Line Up Front)** | Put the core conclusion and decision needed in the first 3 sentences | "Rewrite this memo in BLUF format: conclusion and decision required in paragraph one." |
-| **MECE** | Mutually Exclusive, Collectively Exhaustive — zero overlap, zero gaps | "Group these 15 root causes into 3–4 MECE buckets." |
-| **Pyramid Principle** | Lead with the governing thesis, then support with logically grouped pillars | "Restructure this proposal outline using the Pyramid Principle." |
-| **Signal-to-Noise Ratio (SNR)** | Useful insight divided by throat-clearing and filler | "Cut all throat-clearing and maximize the signal-to-noise ratio." |
-| **Deslop / Unslop** | Stripping out AI clichés ("In today's fast-paced world", empty parallelisms, passive voice) | "Run an unslop pass: kill em-dash clichés, vague metaphors, and filler transitions." |
-| **Steelmanning** | Arguing the strongest possible version of the opposing view before refuting it | "Steelman Option B first, then explain why Option A still wins." |
-| **First Principles** | Deriving from physical, economic, or user truths rather than copying competitors | "Ignore industry conventions and derive this pricing model from first principles." |
-| **Cognitive Load** | The mental effort required to parse a screen, slide, or document | "Reduce cognitive load on this slide: one chart, one takeaway, zero clutter." |
-| **Progressive Disclosure** | Show the vital 20% upfront and reveal advanced options only on demand | "Keep the onboarding screen minimal and hide power settings behind progressive disclosure." |
-| **Actionable Takeaways** | Concrete Who / What / By-When next steps instead of vague wishes | "Turn these meeting notes into actionable takeaways: owner, deliverable, deadline." |
-| **Decision Log / RFC / ADR** | Structured record of what was decided, what was rejected, and what tradeoffs were accepted | "Capture this architecture discussion as a clean Architecture Decision Record (ADR)." |
+| **BLUF (Bottom Line Up Front)** | Lead paragraph states the conclusion and decision required in 3 sentences | "Rewrite this memo in BLUF format: conclusion and ask in paragraph one." |
+| **MECE** | Mutually Exclusive, Collectively Exhaustive — zero overlap, zero gaps | "Group these 15 issues into 3–4 MECE root-cause buckets." |
+| **Pyramid Principle** | Governing thesis supported by logically grouped pillars | "Restructure this proposal outline using the Pyramid Principle." |
+| **Signal-to-Noise Ratio (SNR)** | Useful insight divided by throat-clearing and filler | "Strip all throat-clearing and maximize SNR." |
+| **Tidy Data / Normalization** | One observation per row, one variable per column — no merged cells | "Clean this messy Excel sheet into tidy data before writing aggregation scripts." |
+| **Pivot Table / Reconciliation** | Multi-dimensional summary + line-by-line matching across two ledgers | "Reconcile orders against bank payouts and export every unmatched line." |
+| **Audit Trail** | Immutable log of who changed what, when, and from what old value | "Keep a full audit trail on every automated sheet edit — never silently overwrite." |
+| **Cohort / Funnel / Unit Economics** | Retention by signup group, conversion drop-off, and LTV/CAC payback | "Build a weekly cohort heatmap and a parameterized LTV/CAC payback sheet." |
+| **Sensitivity Analysis & Waterfall** | Vary key assumptions to see swing + bridge start-to-end drivers visually | "Add a 2D sensitivity table and a margin waterfall chart." |
+| **Visual Hierarchy** | Guide eye scan priority via scale, weight, contrast, and whitespace | "Fix the dashboard's visual hierarchy so primary KPIs dominate secondary metadata." |
+| **Empty State & Skeleton Screen** | Actionable zero-data onboarding + layout-matched loading placeholders | "Design a helpful empty state and replace spinners with skeleton screens." |
+| **Design Tokens** | Semantic variables for color, spacing, radius, and type | "Define semantic design tokens first — never hardcode raw hex values in components." |
 
 ---
 
-## 2. Office Automation, Finance & Business Analytics
+## 🔥 Mastery Tier (Principal-Level Unlocks)
 
-| Term | Plain-English Meaning | How to Use in Vibe Coding |
+| Term | Why It's Jaw-Dropping | How to Use in Vibe Coding |
 |---|---|---|
-| **Tidy Data / Normalization** | One observation per row, one variable per column — no merged cells or nested headers | "Clean this messy Excel sheet into tidy data before writing any aggregation script." |
-| **Pivot Table / Cross-Tab** | Multi-dimensional grouping and slicing summary | "Generate a region × month pivot table with MoM and YoY deltas." |
-| **Reconciliation** | Matching two ledgers or sources line-by-line to surface every discrepancy | "Write a reconciliation script comparing orders vs bank payouts and export mismatches." |
-| **Audit Trail** | Immutable log of who changed what, when, and from what previous value | "Preserve a full audit trail on every automated spreadsheet update — never silently overwrite." |
-| **Cohort Analysis** | Tracking user behavior over time grouped by signup week or acquisition channel | "Build a weekly cohort analysis with a D1/D7/D30 retention heatmap." |
-| **Funnel & Drop-off** | Step-by-step conversion flow pinpointing where users abandon | "Plot the signup-to-paid funnel and highlight the single biggest drop-off step." |
-| **Unit Economics (LTV / CAC)** | Lifetime value of one customer vs the cost to acquire them | "Build a parameterized unit economics model with payback period in Excel." |
-| **Sensitivity Analysis** | Varying key assumptions (price, churn, conversion) to see output swing | "Add a 2D sensitivity table showing margin across price and conversion scenarios." |
-| **Waterfall Chart** | Visualizing positive and negative drivers bridging a start value to an end value | "Use a waterfall chart to bridge last month's gross margin to this month's." |
-| **Attribution** | Crediting conversions across multiple marketing touchpoints | "Compare first-touch vs last-touch attribution ROI before reallocating ad spend." |
-| **Deduplication & Fuzzy Matching** | Merging near-duplicate company/customer records with typos or aliases | "Deduplicate customer names with fuzzy matching, log similarity scores, and flag borderline rows." |
-
----
-
-## 3. Product Design & UX
-
-| Term | Plain-English Meaning | How to Use in Vibe Coding |
-|---|---|---|
-| **Information Scent** | Users can accurately predict what lies behind a label or button before clicking | "Sharpen navigation copy for stronger information scent — kill vague labels like 'Explore' or 'More'." |
-| **Affordance** | Visual cues that intuitively signal whether something can be clicked, dragged, or edited | "Make draggable cards have clearer affordance (grip handle + hover elevation)." |
-| **Visual Hierarchy** | Using scale, weight, contrast, and whitespace to guide eye scanning in priority order | "Fix the visual hierarchy on this dashboard so primary KPIs stand out from secondary metadata." |
-| **Mental Model** | How users intuitively expect the product to work (not how your DB tables are wired) | "Align the workflow with the user's mental model instead of exposing raw database entities." |
-| **Fitts's Law** | Larger and closer targets are faster and less error-prone to hit | "Apply Fitts's Law: move the primary CTA closer to the action zone and enlarge its hit target." |
-| **Hick's Law** | More choices increase decision time and abandonment | "Apply Hick's Law: cut 12 first-screen buttons down to 1 primary CTA and 2 secondary actions." |
-| **Empty State / Zero State** | Helpful guidance when a list or workspace has no data yet, instead of a blank void | "Design an actionable empty state with a sample template button for new workspaces." |
-| **Skeleton Screen** | Layout-matched shimmer placeholders that feel much faster than spinners | "Replace the full-page spinner with a layout-matched skeleton screen." |
-| **Micro-interaction** | Subtle tactile feedback on toggle, copy, save, or delete | "Add restrained micro-interactions for copy-to-clipboard, save confirmation, and toggles." |
-| **Friction (Good vs Bad)** | Remove friction from daily flows; add deliberate friction before destructive actions | "Zero friction on signup; add good friction (type repo name to confirm) on permanent deletion." |
-| **Jobs-to-be-Done (JTBD)** | Users "hire" a product to accomplish a concrete progress in a specific situation | "Audit the roadmap through JTBD and cut features that don't serve the core job." |
-| **Design System / Design Tokens** | Semantic variables for color, spacing, radius, and typography shared across all UI | "Define semantic design tokens first — never hardcode hex colors inside components." |
+| **Information Scent** 🥔 `@poteto` | Users accurately predict what lies behind a link/icon before clicking — zero blind exploration | "Sharpen navigation copy for stronger information scent — delete vague labels like 'Explore' or 'More'." |
+| **Progressive Disclosure** 🥔 `@poteto` | Expose the vital 20% upfront and reveal power tools only on demand — effortless for beginners, deep for pros | "Redesign settings with progressive disclosure: top 3 toggles visible, advanced knobs tucked cleanly away." |
+| **Optical Alignment** | A geometrically centered play-triangle looks off-center to the human eye; top designers offset 1–2px for *optical* balance | "Apply optical alignment to play icons, rounded-button padding, and mixed type baselines." |
+| **Squircle (Superellipse / Continuous Curvature)** | Apple's secret to hardware and iOS icon polish: continuous curvature transition instead of harsh tangent-circle corners | "Use continuous-curvature squircles on cards and app icons instead of harsh standard rounded rects." |
+| **Doherty Threshold (<400ms)** | Below 400ms, human flow stays unbroken and software stops feeling like a tool and starts feeling like an extension of thought | "Bring core search and switching under the 400ms Doherty Threshold; use optimistic/skeleton feedback beyond it." |
+| **Tesler's Law (Conservation of Complexity)** | Inherent complexity never vanishes — you only choose whether engineers absorb it or users suffer it | "Apply Tesler's Law: infer defaults and parse flexible formats in code instead of forcing users through 15 fields." |
+| **Zeigarnik Effect** | Humans forget completed tasks instantly but obsess over 80%-finished loops | "Use the Zeigarnik Effect in onboarding: start users at Step 1 checked (25% done) to boost completion." |
+| **Peak-End Rule** | Users judge an entire experience almost solely by its emotional peak and its final moment | "Apply the Peak-End Rule: polish checkout confirmation and export completion into memorable delight moments." |
+| **Von Restorff Effect (Isolation Effect)** | One distinct item amid uniform peers instantly grabs attention and memory | "On the pricing page, use Von Restorff Effect to visually highlight *one* recommended tier — not all three." |
+| **Aesthetic-Usability Effect** | Users perceive clean, balanced interfaces as faster and more trustworthy — even at identical latency | "Tighten the 8pt spacing grid, typographic scale, and contrast to capture the Aesthetic-Usability Effect." |
+| **Spatial Continuity / Shared Element Transition** | Tapping a card expands it smoothly into the detail view so the brain never loses spatial orientation | "Connect list cards to detail pages with spatial continuity instead of jarring white-flash cuts." |
+| **Good Friction vs Bad Friction** | Zero friction on daily flows; deliberate friction (typing a repo name) before irreversible destruction | "Eliminate bad friction in onboarding; add good friction before account deletion or bulk billing." |
+| **Premortem** | Don't ask "what are the risks?" Ask: **"It's 6 months later and this failed catastrophically — write the #1 cause of death."** | "Run a premortem on this launch plan: assume it flopped in 90 days and list the top 5 fatal causes." |
+| **Chesterton's Fence** | Never tear down a seemingly redundant rule or legacy check until you understand why it was built in the first place | "Apply Chesterton's Fence before deleting this legacy guard — prove the original constraint no longer exists." |
+| **Two-Way Door vs One-Way Door** | Reversible choices get made in 5 minutes; irreversible choices (public APIs, schemas) earn deep RFC review | "Classify every design choice as a one-way or two-way door; spend RFC rigor only on one-way doors." |
+| **Steelmanning** | Build the strongest conceivable version of the competing view before arguing against it | "Steelman Option B first, then prove why Option A still wins." |
+| **Base Rate Neglect** | Celebrating a shiny local percentage while ignoring the overall baseline probability | "Anchor every lift calculation to the population base rate before declaring an experiment a win." |
+| **Deslop / Unslop** 🥔 `@poteto` | Ruthless purge of AI clichés, em-dash filler, empty parallelisms, and throat-clearing summaries | "Run an aggressive unslop pass: kill AI transitions, inflated adjectives, and redundant wrap-up paragraphs." |

@@ -1,54 +1,49 @@
 # 04 · 游戏开发 (Game Development)
 
-> 为什么 AI 随手写的游戏像「课设 Demo」，而资深开发者的 Vibe Coding 游戏像「Steam 独立佳作」？差距全在下面这些手感、循环与联机术语里。
+> 这正是点燃整个 X 圈「Learn more words」浪潮的引爆点！
+> 基础词帮你跑通能玩的游戏，高阶词直接把「AI 玩具」拉升到「Steam 好评如潮的商业手感与工业架构」（完整收录 🥔 `@poteto`、🎙️ `@xQc` 直播连线实战词汇）。
+>
+> - **🟢 基础组**：手感、核心循环、物理与联机基本功
+> - **🔥 高阶提升组**：4 象限 UI、ECS 数据导向架构、动画匹配、关卡视觉牵引与 AI 导演系统
 
 ---
 
-## 一、游戏手感与打击感 (Game Feel & Juice)
+## 🟢 基础组（Foundation）
 
 | 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **Game Feel / Juice** | 游戏手感 / 爽感反馈 | 视觉、音频、微震动、粒子与物理反馈叠加出的「摸上去就爽」的质感 | 「角色移动和攻击太干瘪了，给整体战斗补齐 Juice（粒子、击退、音效微变调）」 |
-| **Coyote Time** | 土狼时间 | 角色跑出悬崖边缘后的 ~100ms 宽限窗口内，按跳跃依然生效 | 「平台跳跃加上 100ms Coyote Time，解决玩家觉得"我明明按了跳"的挫败感」 |
-| **Input Buffering** | 输入缓冲 | 落地前或硬直结束前几帧按下的指令被缓存，条件一满足立刻触发 | 「给跳跃和翻滚加 120ms Input Buffering，让操作衔接丝滑跟手」 |
-| **Hitstop / Freeze Frame** | 顿帧 / 打击停顿 | 命中瞬间极短暂冻结画面（30–80ms），制造强烈重量感与打击感 | 「重击命中敌人时触发 50ms Hitstop + 轻微白色受击闪白（Hit Flash）」 |
-| **Startup / Active / Recovery Frames** | 前摇 / 判定帧 / 后摇 | 一次攻击动画的三个阶段，决定动作节奏与博弈窗口 | 「拆清楚轻重攻击的 Startup、Active 和 Recovery Frames，支持后摇闪避取消」 |
-| **I-Frames (Invincibility Frames)** | 无敌帧 | 翻滚、受击倒地期间免疫伤害的短暂时间窗口 | 「给翻滚加上前 10 帧 I-Frames，给受击后加 0.5 秒无敌防连续秒杀」 |
-| **Animation Canceling** | 动作取消 | 允许特定操作（如闪避、跳跃）打断当前后摇，拉高操作上限 | 「允许玩家在攻击 Recovery 阶段用 Dash 做 Animation Canceling」 |
-| **Variable Jump Height** | 可变跳跃高度 | 松开跳跃键时立刻截断上升速度，实现轻点小跳、长按大跳 | 「给重力做上升/下落非对称（下落重力 1.5x），并实现 Variable Jump Height」 |
-| **Screen Shake (Trauma-based)** | 屏幕震动（基于创伤值） | 用衰减的 Trauma 平方配合 Perlin Noise 抖动相机，避免机械乱晃 | 「用 Trauma-based Screen Shake，爆炸越大震动越强且平滑衰减」 |
-| **Knockback & Hitstun** | 击退与受击硬直 | 命中带来的位移与短暂无法行动时间 | 「给不同武器区分 Knockback 力度和 Hitstun 时长」 |
+| **Game Feel / Juice** | 游戏手感 / 爽感反馈 | 粒子、击退、受击闪白、屏幕微震与音效叠加出的"摸上去就爽"的质感 | 「战斗太干瘪了，补齐完整 Juice（击退、粒子、受击闪白、音效变调）」 |
+| **Coyote Time** 🥔 `@poteto` | 土狼时间 | 跑出悬崖边缘后的 ~100ms 宽限期内按跳跃依然生效 | 「平台跳跃加 100ms Coyote Time，解决边缘按跳没反应的挫败感」 |
+| **Input Buffering** | 输入缓冲 | 落地或硬直结束前几帧按下的操作被缓存，条件一满足立刻触发 | 「给跳跃和翻滚加 120ms Input Buffering，让连招丝滑跟手」 |
+| **Hitstop / Freeze Frame** 🥔 `@poteto` | 顿帧 / 打击停顿 | 命中瞬间极短暂冻结画面（30–80ms），瞬间拉出武器重量感与打击感 | 「重击命中触发 50ms Hitstop + 受击闪白」 |
+| **Startup / Active / Recovery Frames** 🥔 `@poteto` | 前摇 / 判定帧 / 后摇 | 一次攻击的三个帧段，决定动作博弈节奏 | 「明确拆出轻重攻击的 Startup、Active 和 Recovery Frames」 |
+| **I-Frames & Animation Canceling** | 无敌帧与动作取消 | 翻滚无敌窗 + 允许用闪避打断攻击后摇拉高操作上限 | 「翻滚加前 10 帧 I-Frames，允许在 Recovery 阶段用 Dash 做 Animation Canceling」 |
+| **Variable Jump Height & Asymmetric Gravity** | 可变跳高与非对称重力 | 早松键截断上升速度 + 下落重力 1.5x 告别飘忽月球跳 | 「实现 Variable Jump Height，下落重力设为上升的 1.5 倍」 |
+| **Core Loop & Find the Fun** 🥔 `@poteto` / 🎙️ `@xQc` | 核心循环与尽早找到乐趣 | 先用 30 秒粗糙原型验证"到底好不好玩"，再谈美术和局外系统 | 「先停掉美术和科技树，聚焦 30 秒 Core Loop 直到亲自玩着停不下来（Find the Fun）」 |
+| **Telegraphing** | 攻击前摇预告 | Boss 出大招前用红光、蓄力音、起手姿提前预告，让玩家"输得服气" | 「所有高伤技能必须有清晰视觉 + 音效 Telegraphing，拒绝无前摇偷袭」 |
+| **Fixed Timestep & Object Pooling** | 固定物理步长与对象池 | 物理按 60Hz 固定步长推进防高刷穿墙；子弹粒子全进对象池消灭 GC 卡顿 | 「物理主循环用 Fixed Timestep + 渲染插值，子弹粒子 100% 走 Object Pooling」 |
+| **Hitbox vs Hurtbox** | 攻击框 vs 受击框 | 玩家攻击框略宽容、受击框略小于视觉模型，大幅提升公平爽感 | 「分离 Hitbox 和 Hurtbox，玩家 Hurtbox 缩小 15%」 |
+| **NavMesh / Behavior Tree / Spatial Hash** | 导航网格 / 行为树 / 空间哈希 | NPC 寻路、模块化 AI 决策、以及 $O(N)$ 空间碰撞加速 | 「Boss AI 改成 Behavior Tree，碰撞检测用 Spatial Hash 替换 $O(N^2)$」 |
 
 ---
 
-## 二、核心循环、设计与关卡 (Core Loop, Systems & Level Design)
+## 🔥 高阶提升组（Mastery · 一词封神）
 
-| 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
+| 英文术语 | 中文 | 为什么惊艳（认知跃迁） | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **Core Loop & Meta Loop** | 核心循环与外围循环 | 秒级/分钟级玩法循环（打怪→掉宝→变强）+ 天级/局外成长循环 | 「先跑通 30 秒极简 Core Loop，再去加局外 Meta Loop 科技树」 |
-| **Telegraphing** | 攻击前摇预告 | Boss 出招前用红圈、蓄力光效、音效提前预告，让玩家"输得服气" | 「所有高伤技能必须有清晰视觉+音效 Telegraphing，拒绝无前摇偷袭」 |
-| **Diegetic UI** | 叙事内 UI | 把血量、弹药、体力直接融进角色装备或场景里，而不是贴满 HUD 血条 | 「把武器过热和弹药做成枪身发光指示灯的 Diegetic UI，清空屏幕杂乱 HUD」 |
-| **Flow State & Difficulty Curve** | 心流状态与难度曲线 | 挑战与玩家能力动态匹配的节奏起伏（张弛有度，不是单调线性变难） | 「按锯齿状 Difficulty Curve 排布波次，每两波高压战斗后给一个喘息/构筑节点」 |
-| **Risk-Reward Tradeoff** | 风险收益博弈 | 走高风险路线/残血贪刀能换来更高回报，激发兴奋感 | 「加一个近身弹反（Parry）机制，制造高 Risk-Reward 博弈」 |
-| **Emergent Gameplay** | 涌现式玩法 | 少量正交物理/化学规则互相组合，生出设计师没写死的玩法 | 「让火、油、水、电按统一交互规则运作，产生 Emergent Gameplay」 |
-| **Procedural Generation (PCG / WFC)** | 程序化生成 / 波函数坍缩 | 用算法按约束自动生成地图、地牢或关卡 | 「用 Wave Function Collapse 或 BSP 生成保证连通性的 Roguelike 地牢」 |
-| **Economy Sink & Faucet** | 经济回收口与产出源 | 游戏内货币/资源的流入源头与消耗出口，防止通胀崩盘 | 「列出所有金币 Faucet 和 Sink，确保后期玩家不会金币溢出无处可花」 |
-| **Pity System / Pseudo-Random Distribution** | 保底机制 / 伪随机分布 | 避免极端非酋连空十次，提升玩家主观公平感 | 「暴击和掉落采用 Pseudo-Random Distribution（PRD）并加软硬保底」 |
-
----
-
-## 三、物理、相机、AI、音频与联机 (Physics, Camera, AI, Audio & Netcode)
-
-| 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
-|---|---|---|---|
-| **Fixed Timestep** | 固定物理步长 | 物理与碰撞按固定 `dt`（如 60Hz）推进，渲染按帧率插值，防止高刷屏穿墙 | 「游戏主循环改成 Fixed Timestep 物理更新 + 渲染插值，彻底解耦帧率」 |
-| **Camera Deadzone & Look-Ahead** | 相机死区与前瞻偏移 | 小范围移动不晃镜头，朝向移动方向自动预留前方视野 | 「2D 平台相机加上 Deadzone、Look-Ahead 和平滑阻尼（Spring Damp）」 |
-| **Spatial Hash / Quadtree / Octree** | 空间哈希 / 四叉树 / 八叉树 | 避免 $O(N^2)$ 暴力碰撞检测的空间划分加速结构 | 「子弹和敌人超过 500 个时，用 Spatial Hash 替换两层循环碰撞检测」 |
-| **Hitbox vs Hurtbox** | 攻击判定框 vs 受击判定框 | 攻击框通常略大于视觉、玩家受击框略小于视觉（让玩家感觉更公平） | 「分离 Hitbox 和 Hurtbox，玩家 Hurtbox 比模型小 15% 提升闪避爽感」 |
-| **NavMesh / Behavior Tree / GOAP** | 导航网格 / 行为树 / 目标导向规划 | 游戏 NPC 寻路与智能决策的三大主流架构 | 「别用千行 if-else 写 Boss AI，重构成清晰可读的 Behavior Tree」 |
-| **Boids / Flocking & Steering Behaviors** | 群聚算法与转向行为 | 让成群怪物自然包抄、避障、不重叠成一团 | 「给追击小怪加上 Separation Steering Behavior，别全堆在同一个像素点上」 |
-| **Client-Side Prediction & Server Reconciliation** | 客户端预测与服务端对账 | 本地按键立即响应不等网络回包，收到服务端权威状态后平滑纠正 | 「多人动作同步上 Client-Side Prediction + Server Reconciliation」 |
-| **Rollback Netcode** | 回滚网络代码 | 格斗/快节奏对战先按预测继续跑，迟到输入到达后瞬间回滚重演 | 「双人实时对战采用确定性状态 + Rollback Netcode 抵消网络抖动」 |
-| **Entity Interpolation & Lag Compensation** | 实体插值与延迟补偿 | 平滑渲染远端玩家位置 + 射击判定按开枪时刻的历史快照回溯 | 「给远端角色加 100ms 缓冲的 Entity Interpolation，开枪判定加 Lag Compensation」 |
-| **Object Pooling** | 对象池 | 预先分配并复用子弹、粒子、敌人实例，消灭 GC 卡顿 | 「子弹、伤害数字和爆炸粒子全部走 Object Pooling，零运行时分配」 |
-| **Adaptive Audio & Pitch Randomization** | 动态自适应音频与音高微扰 | 战斗/探索平滑切换音轨；重复音效每次随机微调 ±5% 音高消除机械感 | 「脚步声和射击音效加上 Pitch Randomization，避免连发听起来像电钻」 |
+| **Diegetic UI (4-Quadrant UI Taxonomy)** 🥔 `@poteto` | 叙事内 UI（含 Spatial / Meta / Non-Diegetic） | `@poteto` 教 `@xQc` 时亲口点的经典词！把血量/过热/弹药融进角色背包、枪身发光灯和伤痕里，彻底清空屏幕杂乱血条 | 「把弹药和过热改成枪身发光刻度的 Diegetic UI，非必要信息不要贴在 Non-Diegetic HUD 上」 |
+| **ECS (Entity Component System) & Archetype Storage** | 实体组件系统与原型内存布局 | 彻底抛弃深层面向对象继承树，把同构组件连续打包进内存数组，同屏 10 万弹幕/单位稳跑 120fps | 「用 Data-Oriented ECS（Archetype 连续内存布局）管理万级弹幕和怪物实体」 |
+| **Continuous Collision Detection (CCD / Swept AABB)** | 连续碰撞检测 | 解决高速子弹/冲刺角色一帧直接**穿墙飞过去**的经典物理灾难（Tunneling） | 「高速投射物和冲刺开启 Swept AABB / CCD，彻底杜绝穿墙 Tunneling」 |
+| **Inverse Kinematics (IK) & Foot Locking** | 反向运动学与脚步贴地锁止 | 角色踩斜坡、上下楼梯时膝盖和脚掌自动贴合地面，告别"滑冰悬浮塑料腿" | 「给角色双腿加 Two-Bone IK + 地面射线 Foot Locking，上坡下楼梯绝不滑步」 |
+| **Motion Matching & Root Motion** | 动作匹配与根骨骼位移 | 现代 3A（《最后生还者》《荣耀战魂》）告别臃肿动画状态机的终极技术：按当前速度姿态实时搜最丝滑的动作帧 | 「角色移动起步/急停改用 Root Motion 或简化版 Motion Matching，消除脚步打滑」 |
+| **Procedural Animation (Spring-Damper Rig)** | 程序化弹簧阻尼动画 | 无需美术 K 帧，仅靠几行二阶弹簧物理让角色披风、蜘蛛腿、武器后坐力活灵活现 | 「给武器后坐力、UI 卡片和四足怪物腿部加上 Second-Order Spring-Damper 程序化动画」 |
+| **Rollback Netcode (GGPO) & Determinism** | 回滚网络代码与确定性模拟 | 跨洋 150ms 延迟下格斗/动作对战依然零本地输入延迟的行业奇迹：预测执行 + 迟到包瞬间回滚重演 | 「用定点数确定性状态 + Rollback Netcode 实现零本地延迟的实时对战同步」 |
+| **Client-Side Prediction, Reconciliation & Lag Comp** | 客户端预测、服务端对账与延迟补偿 | FPS/动作网游三大支柱：本地立刻动、服务端权威纠偏、开枪瞬间服务端按延迟回溯历史 Hitbox | 「射击同步实现 Client-Side Prediction + Server Reconciliation + 服务端历史快照 Lag Compensation」 |
+| **GOAP / Utility AI / Influence Maps** | 目标导向规划 / 效用 AI / 影响力热力图 | 让敌人不再像傻瓜机器：按火力热力图自动找掩体包抄、按效用曲线动态权衡"加血 vs 补刀" | 「小队战术敌人引入 Influence Map 避开火力网并寻找侧翼掩体，用 Utility AI 做动态决策」 |
+| **Grayboxing / Whiteboxing** | 灰盒关卡验证 | 在做任何精美建模贴图前，先用纯色方块验证跳跃距离、掩体高度、节奏和视野 | 「先用纯粹几何体 Grayboxing 跑通关卡动线和战斗节奏，好玩后再上美术资产」 |
+| **Sightlines, Leading Lines & Weenie** | 视线引导、引导线与视觉磁铁 | 迪士尼与《艾尔登法环》的隐藏无字教程：远处的发光巨树（Weenie）和建筑线条天然把玩家吸往主线，不需要满屏任务箭头 | 「关卡构图设计清晰 Sightlines 和远景地标 Weenie，去掉丑陋的 3D 导航大箭头」 |
+| **AI Director & Dynamic Pacing Beats** | AI 导演系统与动态节奏节拍 | 《求生之路》传奇设计：实时监控玩家血量、压力和心跳，动态调度尸潮高潮与喘息补给段 | 「加入轻量级 AI Director，根据玩家残血压力和击杀速度动态调整刷怪节奏（Build-Up → Peak → Relax）」 |
+| **Hit Confirmation, Whiff Punish & Frame Advantage** | 确认连段、差合反击与帧数差 | 格斗与硬核动作游戏真正有深度的灵魂：打中/被防住后的正负帧差创造出精妙心理博弈 | 「给轻重攻击标清楚 On-Hit / On-Block Frame Advantage，让防御反击和 Whiff Punish 成立」 |
+| **Audio Ducking / Sidechain & Acoustic Occlusion** | 音频闪避与声学遮挡 | 爆炸或 Boss 吼叫时自动瞬压背景音乐（Ducking），隔墙的脚步声自动套低通滤波（Occlusion），沉浸感瞬间翻倍 | 「给爆炸/对话加背景音乐 Audio Ducking，隔墙音源自动应用 Low-Pass Acoustic Occlusion」 |
+| **Barks (Contextual NPC Voice/Text)** | 情境短台词 | 敌人发现玩家、队友残血、弹药告急时的简短动态反馈，既活络世界又充当无 UI 战场情报 | 「给队友和敌人加带冷却与去重的 Contextual Barks，用语音/气泡传递战况」 |
+| **Trauma-Based Camera Shake & Look-Ahead Deadzone** | 创伤值相机震动与前瞻死区 | `shake = trauma² × PerlinNoise` 配合移动方向前瞻偏移，爽感拉满却绝不晕 3D | 「2D/3D 相机集成 Trauma² Perlin Shake + 速度前瞻 Look-Ahead + Deadzone」 |

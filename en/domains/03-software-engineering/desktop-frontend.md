@@ -1,35 +1,40 @@
 # 03c · Desktop Frontend (Electron / Tauri / Native)
 
-> A great desktop app is not a website stuffed into a window. These terms make an LLM build apps that feel like Linear, Raycast, or VS Code instead of a sluggish browser tab.
+> Foundation words keep your desktop shell stable. Mastery words give your app the native soul of Raycast, Zed, Arc, and Linear.
+>
+> - **🟢 Foundation Tier**: IPC, sandboxing, command palettes, multi-window & local-first basics
+> - **🔥 Mastery Tier**: Sub-frame latency, zero-copy GPU compositing, keymap tries & native OS integration
 
 ---
 
-## 1. Process Architecture & OS Integration
+## 🟢 Foundation Tier
 
 | Term | Plain-English Meaning | How to Use in Vibe Coding |
 |---|---|---|
-| **Main vs Renderer Process** | Isolate privileged OS/file-system work from UI rendering | "Move heavy file indexing off the renderer onto a worker or main process so UI stays 60fps." |
-| **IPC (Inter-Process Communication)** | Typed message bridge between UI and privileged native backend | "Define a strictly typed IPC contract — never expose raw Node/OS APIs to the webview." |
-| **Context Isolation & Sandboxing** | Prevent web XSS from escalating into full local RCE | "Enable Context Isolation and Sandbox; expose only a minimal allowlisted `preload` bridge." |
-| **FFI / Native Bridge** | Calling Rust / C++ / Swift / Win32 APIs for native speed and OS capabilities | "Bridge Spotlight / native file search via a Tauri Rust command or N-API module." |
-| **System Tray / Menubar App** | Lives quietly in the OS menubar/tray even when windows close | "Build a menubar app with global hotkey toggle and minimize-to-tray on close." |
-| **Deep Linking / Custom URL Scheme** | Launch and route directly into the app via `myapp://open/...` | "Register a custom URL scheme to complete OAuth callbacks seamlessly in the desktop client." |
-| **Auto-Updater & Delta Update** | Signed background updates downloading only binary diffs | "Wire up a signed auto-updater with delta updates to keep downloads tiny." |
-| **Code Signing & Notarization** | macOS notarization and Windows EV signing so OS Gatekeeper/SmartScreen doesn't block users | "Add macOS code signing and notarization steps to the release CI workflow." |
+| **Main vs Renderer Process** | Isolate privileged OS/FS operations from UI rendering | "Move heavy file indexing off the renderer into a worker or main process." |
+| **IPC & Context Isolation** | Typed allowlisted `preload` bridge preventing web XSS from becoming local RCE | "Enable Context Isolation and Sandbox with a strictly typed IPC contract." |
+| **FFI / Native Bridge** | Call Rust / C++ / Swift / Win32 APIs for native speed and OS access | "Bridge native file search via a Tauri Rust command or N-API module." |
+| **Command Palette (`Cmd+K`)** | Fuzzy keyboard launcher reaching every action and view without a mouse | "Ship a fuzzy Command Palette so every core workflow is keyboard-first." |
+| **Global Hotkey & System Tray** | Wake the app from anywhere; minimize cleanly to menubar/tray on close | "Build a menubar app with customizable global hotkeys and OS conflict detection." |
+| **Frameless Window & Traffic Lights** | Seamless custom titlebar aligned cleanly with macOS window controls | "Use a frameless macOS window with proper traffic-light inset and drag regions." |
+| **Multi-Window & Window State Persistence** | Sync pop-out windows live and restore bounds safely if monitors unplug | "Persist window bounds and clamp back onto visible displays when external monitors disconnect." |
+| **Auto-Updater / Signing / Notarization** | Signed delta background updates + macOS notarization removing Gatekeeper warnings | "Wire signed delta auto-updates and macOS notarization into release CI." |
+| **Local-First & File Watcher** | Instant local SQLite writes + debounced `.gitignore`-aware FS watching | "Write locally to SQLite first and debounce directory watchers with `.gitignore` filtering." |
 
 ---
 
-## 2. Desktop-Class UX & Local-First
+## 🔥 Mastery Tier (Principal-Level Unlocks)
 
-| Term | Plain-English Meaning | How to Use in Vibe Coding |
+| Term | Why It's Jaw-Dropping | How to Use in Vibe Coding |
 |---|---|---|
-| **Command Palette (`Cmd+K`)** | Keyboard-first fuzzy launcher for every command, search, and route | "Add a fuzzy-searchable Command Palette so power users never have to touch the mouse." |
-| **Global Hotkey / Keybinding Chord** | System-wide shortcuts plus multi-key chords like VS Code | "Support customizable global hotkeys with OS shortcut conflict detection." |
-| **Frameless Window & Traffic Lights** | Seamless custom titlebar integrated cleanly with macOS window controls | "Use a frameless macOS window with proper traffic-light inset and `-webkit-app-region: drag`." |
-| **Multi-Window State Sync** | Keep main workspace, pop-out panels, and settings windows instantly consistent | "Sync state across windows via the main-process store or BroadcastChannel." |
-| **Window State Persistence** | Restore last window bounds and monitor cleanly on relaunch | "Persist window size/position and clamp back onto visible screens if an external monitor disconnects." |
-| **Local-First & CRDT** | Zero-latency local SQLite/storage writes with conflict-free background sync | "Architect this note app local-first: instant local SQLite writes + CRDT background sync." |
-| **File System Watcher (`fsevents`/`inotify`)** | React immediately to external file edits in a workspace | "Watch the workspace with debounce and `.gitignore` filtering to prevent CPU spikes." |
-| **Native Menu Bar & Context Menu** | Follow macOS vs Windows platform conventions rather than cloning one onto the other | "Configure platform-idiomatic native menu bars and context menus." |
-| **HiDPI / Retina Scaling** | Scale canvases and bitmap surfaces by `devicePixelRatio` for razor-sharp rendering | "Scale Canvas backing stores by `devicePixelRatio` so graphics aren't blurry on Retina screens." |
-| **Drag-and-Drop File Proxy** | Drag local files straight into the app or drag items out to Finder/Explorer | "Support native folder drag-and-drop import with clear drop-zone highlighting." |
+| **Vibrancy / Mica / Acrylic Backdrop** | Real OS compositor materials (`NSVisualEffectView` / Windows 11 Mica) optically blending desktop wallpaper — never fake CSS blur | "Apply native macOS Vibrancy / Windows Mica to sidebars and palettes, dimming cleanly on window blur." |
+| **Zero-Copy Texture Compositing (`IOSurface` / `DXGI`)** | Share GPU texture handles directly across processes for video/3D/screen streams with zero per-frame CPU copies | "Composite live video/screen frames via macOS `IOSurface` or Windows `DXGI Shared Texture`." |
+| **Sub-Frame Input Latency** | Zed-level <10ms keypress-to-pixel latency by bypassing heavy DOM reflow straight to a GPU glyph atlas | "Profile keypress-to-photon latency and keep hot typing paths strictly sub-frame." |
+| **Keymap Trie & Modal Editing** | Context-aware multi-key chords (`Cmd+K Cmd+S`) and clean prefix conflict resolution like VS Code and Vim | "Manage shortcuts with a context-aware Keymap Trie supporting multi-key chords and user overrides." |
+| **Transactional Undo/Redo Stack (Command / Persistent Tree)** | Coalesces rapid typing into one undo step, groups multi-file refactors atomically, and preserves undo history cleanly | "Implement a transactional Command-Pattern undo/redo stack with input coalescing." |
+| **Native Accessibility Tree (`AXUIElement` / UIA)** | Not just for screen readers — the official high-speed API that Raycast, Copilot, and screen agents use to inspect and drive desktop UIs | "Expose accurate native Accessibility Tree roles and bounds on custom Canvas/Webview controls." |
+| **Native File Coordination (`NSFileCoordinator`)** | Safely handles simultaneous edits from VS Code, iCloud Drive, and your app without corrupting user files | "Coordinate workspace reads/writes via `NSFileCoordinator` and atomic temp-file replacement." |
+| **Embedded Full-Text Search (SQLite FTS5 / Tantivy)** | <5ms highlighted, typo-tolerant local search across 100k+ docs with zero network round-trips | "Back local search with SQLite FTS5 + BM25 (or Rust Tantivy) for sub-5ms results." |
+| **Crashpad Minidump & Automatic Symbolication** | Native C++/Rust crashes bypass JS error trackers — Minidumps + uploaded dSYM/PDB symbols give exact native stack traces | "Integrate Crashpad minidump capture and upload dSYM/PDB symbols in CI for auto-symbolication." |
+| **Memory-Mapped Workspace Snapshot (`mmap`)** | Cold-start 2GB indexes in 50ms by mapping zero-copy binary structs directly into virtual memory | "Store workspace caches in zero-copy FlatBuffers/rkyv format and load via `mmap`." |
+| **Hardened Runtime & Entitlements Minimization** | Mandatory for macOS notarization and security: request the absolute minimal OS permissions | "Minimize `entitlements.plist` to strictly required capabilities and enable macOS Hardened Runtime." |

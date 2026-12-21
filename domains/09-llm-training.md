@@ -1,48 +1,43 @@
-# 09 · 大模型训练与分布式系统 (LLM Training & Distributed Systems)
+# 09 · 大模型训练与分布式系统 (Distributed LLM Training)
 
-> 单卡跑通叫写模型，千卡集群稳跑一个月不掉 MFU 叫训练系统工程。这些词决定你能不能跟 AI 一起拆穿显存 OOM、通信瓶颈与集群抖动。
-
----
-
-## 一、分布式并行策略 (Distributed Parallelism: 3D / 5D)
-
-| 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
-|---|---|---|---|
-| **Data Parallelism (DP / DDP)** | 数据并行 | 每张卡放完整模型，切分不同数据 Batch 算梯度后做 AllReduce 同步 | 「模型单卡放得下时优先 DDP，通信只在反向阶段按 Bucket 异步同步」 |
-| **ZeRO-1 / 2 / 3 & FSDP** | 零冗余优化器与完全分片数据并行 | 按阶段把优化器状态（ZeRO-1）、梯度（ZeRO-2）、模型参数（ZeRO-3/FSDP）切分到各卡消除冗余显存 | 「用 FSDP2（Per-Parameter Sharding）配合 Hybrid Sharding，机内切参数、机间做 DP」 |
-| **Tensor Parallelism (TP)** | 张量并行 | 把单层大矩阵沿行列切开放到多卡协作算，每层需两次高频 AllReduce（通常限机内 NVLink） | 「TP 严格限制在单机 8 卡 NVLink 内，绝不要跨低速以太网拉 TP」 |
-| **Sequence Parallelism (SP)** | 序列并行 | 把 TP 之外的 LayerNorm/Dropout 激活也沿序列维度切分，消除重复激活显存 | 「开 TP 时顺手把 Sequence Parallelism 打开，几乎零成本再省一大块激活显存」 |
-| **Pipeline Parallelism (PP / 1F1B / Interleaved / DualPipe)** | 流水线并行 | 按层切分模型到不同机器；1F1B 与双向 DualPipe 用来极限压缩流水线空泡（Bubble） | 「跨机扩展用 Interleaved 1F1B 或 DualPipe 压缩 Pipeline Bubble Ratio」 |
-| **Context Parallelism (CP / Ring Attention)** | 上下文并行 / 环形注意力 | 超长序列（128K–1M）沿序列维切分到多卡，边传 KV 块边算注意力掩盖通信 | 「单条 512K 序列训练激活爆显存，上 Context Parallelism（Ring / Ulysses）」 |
-| **Expert Parallelism (EP)** | 专家并行 | MoE 不同专家分散在不同 GPU，通过 All-to-All Token Dispatch/Combine 路由计算 | 「大 MoE 优先把 EP 铺满高带宽域（NVLink/GB200 NVL72），优化 All-to-All 负载均衡」 |
-| **Token Dropping vs Dropless (MegaBlocks)** | 丢弃 Token vs 无丢弃路由 | 专家超载时是直接截断丢弃，还是用块稀疏矩阵（Grouped GEMM）全算保精度 | 「MoE 训练用 Dropless Grouped GEMM，避免热点专家 Token Dropping 伤精度」 |
+> 基础词让你把多卡训练跑通；高阶词直接对齐万卡集群的零空泡双向流水线、低延迟 MoE All-to-All、跨数据中心低通信优化器与防静默比特翻转工程。
+>
+> - **🟢 基础组**：3D/5D 分布式并行、显存优化、MFU 与集群容错基础
+> - **🔥 高阶提升组**：零空泡流水线、硬件级集合通信、随机舍入、低通信跨城训练与隐藏数值陷阱
 
 ---
 
-## 二、显存、精度、效率与底层通信 (Memory, Precision & Communication)
+## 🟢 基础组（Foundation）
 
 | 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **MFU (Model FLOPs Utilization)** | 模型算力利用率 | 实际有效模型计算吞吐占硬件理论峰值算力的比例（衡量训练效率的终极标尺） | 「算清楚当前集群的真实 MFU，别被 GPU Utilization 100% 假象骗了」 |
-| **Activation Checkpointing (Recompute / Selective)** | 激活重计算（选择性） | 省下反向传播要用的中间激活显存，反向时按需重算；Selective 只重算便宜的 Attention | 「用 Selective Activation Checkpointing，只重算显存最肥、算力占比最低的算子」 |
-| **Mixed Precision (BF16 / FP8) & Master Weights** | 混合精度与 FP32 主权重 | 前反向用 BF16/FP8 飙速度，优化器里保留 FP32 Master Weights 防止小梯度更新下溢消失 | 「开 BF16/FP8 训练时确认 Optimizer States 和 Master Weights 保持 FP32」 |
-| **Gradient Accumulation** | 梯度累积 | 用多步小 Micro-Batch 累加梯度再更新一次，等效实现大 Global Batch Size | 「按 `Global Batch = Micro × GradAccum × DP` 对齐超参，注意只在最后一步同步梯度（`no_sync`）」 |
-| **Compute-Communication Overlap** | 计算与通信掩盖 | 让梯度 AllReduce / 参数 AllGather 与矩阵乘法在不同 CUDA Stream 并行，把通信耗时藏起来 | 「用 PyTorch Profiler 看 Timeline，把暴露在外的 NCCL 通信块通过 Prefetch 和 Overlap 藏进 GEMM 里」 |
-| **NCCL Collectives (AllReduce / AllGather / ReduceScatter / All-to-All)** | 集合通信原语 | 分布式训练的核心通信动作，决定多卡协同的带宽模型 | 「把 `AllReduce` 拆成 `ReduceScatter + AllGather` 配合 ZeRO/SP 降低冗余流量」 |
-| **NVLink / NVSwitch / InfiniBand / RoCE (RDMA)** | 高速互联拓扑 | 机内极高速 GPU 互联与机间低延迟远程直接内存访问网络 | 「按物理拓扑做 Topology-Aware Mapping：TP/EP 走 NVLink，PP/DP 走 IB/RoCE」 |
-| **Bubble Ratio** | 流水线空泡率 | 流水线并行中 GPU 干等上下游的空闲时间占比 | 「增大 Micro-Batch 数量或切双向调度，把 PP Bubble Ratio 压到 5% 以下」 |
+| **DDP / ZeRO-1,2,3 / FSDP** | 数据并行与分片数据并行 | 按阶段把优化器状态、梯度、权重切分到多卡消除冗余显存 | 「用 FSDP2 + Hybrid Sharding：机内切参数、机间做 DP」 |
+| **TP / SP / PP / CP / EP (5D Parallelism)** | 张量 / 序列 / 流水 / 上下文 / 专家并行 | 分别沿矩阵维、序列激活维、层维、超长上下文维、MoE 专家维切分集群 | 「按拓扑映射：TP/SP/EP 锁在 NVLink 域内，PP/DP 走跨机 IB/RoCE」 |
+| **MFU (Model FLOPs Utilization)** | 模型算力利用率 | 有效计算吞吐占硬件理论峰值比例——衡量训练效率的终极真相 | 「永远算真实 MFU，别被 `nvidia-smi` 的 GPU Util 100% 假象忽悠」 |
+| **Selective Activation Checkpointing** | 选择性激活重计算 | 只重算显存最肥、算力占比最低的 Attention/激活层，省显存几乎不掉速 | 「用 Selective Recompute 替代全层重计算，兼顾显存与 MFU」 |
+| **Mixed Precision (BF16 / FP8) & Master Weights** | 混合精度与 FP32 主权重 | 前反向高速低精度，优化器保留 FP32 主权重防止微小梯度更新消失 | 「确认 BF16/FP8 训练下 Master Weights 与 Adam 一二阶矩维持 FP32」 |
+| **Compute-Communication Overlap & NCCL** | 计算通信掩盖与集合通信 | 把 `AllReduce / AllGather / ReduceScatter / All-to-All` 藏在 GEMM 后面并行 | 「看 Profiler Trace，把裸露在外的 NCCL 通信通过 Prefetch 和 Overlap 藏掉」 |
+| **Sequence Packing & Dropless MoE** | 序列打包与无丢弃 MoE | 拼满上下文消灭 Padding 空算；Grouped GEMM 全算热点专家不丢 Token | 「开 `varlen` FlashAttention + Sequence Packing，MoE 用 Dropless Grouped GEMM」 |
+| **Async Checkpointing & Deterministic Replay** | 异步快照与确定性重放 | 秒级拷进主机内存不卡 GPU + Stateful DataLoader 支持任意步精确复现 | 「千卡训练必上 Async Checkpointing 和 Stateful DataLoader」 |
+| **Straggler / Elastic Training / Xid Errors** | 慢节点、弹性自愈与硬件故障码 | 监控单卡拖后腿、自动踢坏卡续训、自动采集 `dmesg` Xid 判别物理坏卡 | 「加每步 Rank 耗时监控揪 Straggler，NCCL 超时自动查 Xid 隔离问题机」 |
 
 ---
 
-## 三、数据管线、稳定性与大规模容错 (Data, Stability & Fault Tolerance)
+## 🔥 高阶提升组（Mastery · 一词封神）
 
-| 英文术语 | 中文 | 一句话解释 | Vibe Coding 实战用法 |
+| 英文术语 | 中文 | 为什么惊艳（认知跃迁） | Vibe Coding 实战用法 |
 |---|---|---|---|
-| **Sequence Packing** | 序列打包 | 把多条短样本首尾拼满整个上下文窗口（配块对角掩码），消灭 Padding 算力浪费 | 「用 FlashAttention `varlen` + Sequence Packing，消除 40% 的 Padding 空算」 |
-| **Async Checkpointing / Flash-Checkpoint** | 异步快照存储 | 训练把状态秒级拷进主机内存后立刻继续跑，后台异步刷盘/传对象存储，不卡 GPU | 「千卡集群每小时存盘一次，必须上 Async Checkpointing，把停机刷盘时间压到秒级」 |
-| **Straggler** | 慢节点 / 拖后腿卡 | 集群里一张过热降频或网卡丢包的卡，就能把几千张好卡全部拖慢同步等待 | 「加每步各 Rank 耗时监控，自动揪出并隔离降频的 Straggler 节点」 |
-| **Elastic Training & Auto-Recovery** | 弹性训练与故障自愈 | 某台机器 GPU 硬件挂掉后自动剔除、补机、从最近 Checkpoint 无缝续训 | 「接入节点健康探针和自动重启编排，保证半夜掉卡不用人工起床救火」 |
-| **Silent Data Corruption (SDC)** | 静默数据损坏 | 硬件偶发比特翻转不报错但悄悄算错数，长期积累毒化模型权重 | 「定期在空闲节点跑确定性矩阵乘自检，筛查存在 SDC 的问题 GPU」 |
-| **Deterministic Replay** | 确定性重放 | 精确记录数据读取偏移与随机种子，确保中断续训和复现 Loss Spike 严丝合缝 | 「给 Stateful DataLoader 做好断点持久化，支持任意 Step 的 Deterministic Replay」 |
-| **Data Loader Starvation** | 数据加载饥饿 | GPU 算太快，CPU 解压/读盘喂数据跟不上导致 GPU 周期性空等 | 「检查 GPU 空泡是不是 Data Loader Starvation，上多进程预取 + 内存映射格式（mmap/Parquet）」 |
-| **Xid Errors & NVLink Flap** | GPU 硬件故障码与链路抖动 | NVIDIA 驱动报出的硬件异常代码，区分可软重置错误与必须报修的物理坏卡 | 「训练脚本捕获 NCCL Timeout 时自动采集 `dmesg` Xid 错误并隔离异常节点」 |
+| **DualPipe & Zero-Bubble Pipeline (ZB-H1 / ZB-V)** | 双向流水线与零空泡调度 | 把反向传播拆成**对输入的梯度（B）**和**对权重的梯度（W）**两部分，把不依赖下游的 `W` 精准塞进原本干等的流水线空泡里，直接把 PP Bubble 压到近乎 **0%** | 「跨机大模型训练用 DualPipe 或 Zero-Bubble (B/W Split) 流水线，彻底消灭 PP 空泡并双向掩盖 EP All-to-All」 |
+| **DeepEP (Low-Latency & High-Throughput MoE All-to-All)** | 极致 MoE 专家通信内核 | 绕过笨重的通用集合通信开销，直接基于 NVLink/IBGDA（GPU 直接发起 RDMA 网卡操作）把 Token 分发与聚合做到硬件线速，且零 SM 争抢 | 「大 MoE 训练/推理的 All-to-All 通信优化参考 DeepEP 思路：机内 NVLink + 机间 IBGDA 异步直发」 |
+| **USP (Unified Sequence Parallelism: Ulysses + Ring)** | 混合上下文并行 | Ring Attention 吃通信延时但无头数限制；DeepSpeed Ulysses 通信量极小但受限于 Attention Head 数——把两者按 2D 网格拼起来通吃百万级上下文 | 「512K–1M 超长上下文训练采用 Ulysses × Ring 混合 USP 策略，机内跑 Ulysses、机间跑 Ring」 |
+| **Stochastic Rounding** | 随机舍入 | 把低精度训练（BF16/FP8 无 FP32 Master Weights）救活的数学魔法：按小数部分概率向上/向下随机取整，保证**期望无偏**，微小梯度累加不再永远被截断归零 | 「极低显存无 Master Weights 的 BF16/FP8 参数更新必须引入 Stochastic Rounding，否则后期收敛停滞」 |
+| **FP8 Delayed Scaling vs Online Per-Tile Scaling** | 延迟缩放 vs 在线分块实时缩放 | 旧式 Delayed Scaling 拿上一步历史最大值猜这一步容易溢出；现代在线 Block/Tile Scaling（1×128 / 128×128）实时求极值，稳如 BF16 | 「FP8 训练抛弃脆弱的 Delayed Scaling，切到 Fine-Grained Online Per-Tile Scaling」 |
+| **Token-Level vs Sample-Level Loss Normalization** | Token 级 vs 样本级损失归一化陷阱 | **无数团队踩过的隐蔽巨坑**：开 Gradient Accumulation 或 Sequence Packing 时，把每个 Micro-Batch 平均 Loss 再平均会导致短样本权重暴涨、长样本被严重稀释 | 「严格审计打包与梯度累积代码：按 Global Batch 内**真实有效 Token 总数**统一归一，杜绝 Sample-Level Loss 偏差」 |
+| **DiLoCo / MuLoCo (Low-Communication Cross-DC Training)** | 跨数据中心低通信分布式训练 | 突破单机房电力与 InfiniBand 墙的前沿范式：多个岛屿各自本地跑几十到几百步 Inner Optimizer，再稀疏做一次外层伪梯度同步（Outer Momentum），跨广域网也能训大模型 | 「面对跨机房低带宽算力池，采用 DiLoCo / MuLoCo 局部多步更新 + 稀疏外层同步协议」 |
+| **NVLink SHARP (NVLS / In-Network Reduction)** | 交换机网内硬件归约 | 不再让 GPU 自己搬来搬去做环形归约，直接把数据发给 NVSwitch 交换芯片在**网络硬件里边传边加和**，有效带宽直接翻倍、零 SM 算力占用 | 「在 H100/B200 NVSwitch 集群开启 NCCL NVLS（In-Network Reduction），释放被 AllReduce 占用的 SM 算力」 |
+| **In-Memory Peer-to-Peer Checkpoint Recovery** | 内存级对等闪电续训 | 坏了一张卡为什么全集群要从慢吞吞的对象存储重读几十 TB Checkpoint？直接从**存活兄弟节点的显存/内存里秒级拷贝权重副本**，故障恢复从 15 分钟缩到 30 秒 | 「千卡集群实现 In-Memory Peer-to-Peer Checkpoint 恢复，单机掉卡 30 秒内原地拉起续训」 |
+| **Activation Offloading with Double-Buffered PCIe Overlap** | 双缓冲 PCIe 异步激活卸载 | 与其花 30% 算力做 Activation Recompute，不如在计算第 $L$ 层时用空闲 PCIe 带宽把第 $L-1$ 层激活异步卸载到超大主机内存，反向提前一帧预取回来 | 「当主机内存富余且 PCIe 空闲时，用 Double-Buffered Async Activation Offloading 替代重算，同时保显存和 MFU」 |
+| **Silent Data Corruption (SDC) Canary & Checksum** | 静默数据损坏金丝雀巡检 | 万卡规模下每几天必现一次硬件静默算错数（不报错、不宕机，直接悄悄毒死千万美元训练）；需在空闲/同步间隙插确定性矩阵乘指纹巡检 | 「建立周期性确定性 GEMM Fingerprint 金丝雀自检，自动捕获并剔除存在 SDC 的暗病 GPU」 |
+| **Data Mixing Laws (RegMix / DoReMi)** | 数据配比预测定律 | 告别拍脑袋配比语料：用小代理模型拟合不同领域配比与验证集 Loss 的映射函数，科学求解最优预训练数据配方 | 「用 RegMix 思路在小规模多配比实验上拟合代理回归模型，直接预测大模型最优 Data Mixture」 |
+| **ZeRO++ (Quantized Weights & Hierarchical Partitioning)** | 量化通信与分层分片 ZeRO | 跨机低带宽环境下，把 AllGather 权重动态量化到 INT8/FP8 传、把 ReduceScatter 梯度量化到 INT4 传，跨机通信流量暴砍 3–4 倍 | 「在非顶级互联集群跑 FSDP/ZeRO-3 时，引入分层分片 + 量化梯度/参数集合通信降带宽瓶颈」 |
+| **Loss-of-Plasticity & Weight Decay Annealing** | 可塑性丧失与权重衰减退火 | 长训或持续强化学习后期，神经元逐渐死亡、有效秩塌陷导致模型"学不动新东西"；通过监控 Effective Rank 与定期重置/动态权重衰减保持活力 | 「长周期持续训练监控各层激活死亡率与权重有效秩（Effective Rank），防 Loss of Plasticity」 |
